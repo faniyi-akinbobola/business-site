@@ -1,28 +1,65 @@
-# Tiff Beauty Studio — Booking Website Prototype
+# Tiff Beauty Studio — Booking Platform
 
-Premium booking website prototype for a beauty business offering **Makeup** and **Hair Styling**, owned by Tiff. Currency: Nigerian naira (₦). Payments: Paystack (demo mode in this prototype — no real money moves).
+Premium booking platform for a beauty business offering **Makeup** and
+**Hair Styling**, owned by Tiff. Currency: Nigerian naira (₦). Deposits via
+Paystack. Architecture: see [docs/architecture.md](docs/architecture.md).
+
+> Branch `feat/nextjs-redesign`: **Phase 1 — foundation & booking
+> infrastructure**. The original one-page prototype (`index.html`) is
+> preserved in Git history on `main` and still present on this branch; the
+> public multi-page experience is Phase 2. Sample services/prices in
+> `supabase/seed.sql` are placeholders — replace with Tiff's real menu,
+> location, hours and portfolio before launch.
+
+## What's in Phase 1
+
+- Next.js (App Router) + TypeScript scaffold; minimal placeholder page.
+- Supabase Postgres schema with database-level overlap prevention
+  (exclusion constraint on buffer-inclusive reserved ranges), RLS on every
+  table, immutable payment allocation ledger.
+- Transactional RPCs: booking holds with independent email/phone abuse
+  limits, idempotent payment confirmation, duplicate-payment refund queue,
+  late-payment recovery with alternative slots, webhook inbox claiming with
+  leases + conditional completion, notification outbox.
+- Paystack webhook intake with raw-body signature verification (current
+  `Paystack-Signature` whsec scheme + legacy transition), scheduled
+  reconciliation against the verify API.
+- Integration tests against real Postgres (PGlite) covering the critical
+  failure scenarios.
 
 ## Run locally
 
-This prototype is a single self-contained `index.html` (images inlined). Either:
+```bash
+npm install
+cp .env.example .env.local   # fill in Supabase + Paystack test keys
+npm run dev
+npm test                     # integration + signature tests
+npm run typecheck
+```
 
-- Open `index.html` directly in your browser, or
-- Serve it: `npx serve .` then open the local URL it prints.
+Without `PAYSTACK_SECRET_KEY`, payment initialization runs in simulated
+mode (no real checkout). Without Supabase env vars, API routes that need the
+database will error — the tests do not need a live Supabase project.
 
-## What's inside
+## Database
 
-- One central booking site: customers first choose **Makeup** or **Hair** (these entry points double as shareable deep links, e.g. for Instagram).
-- Filterable service menu with naira prices, durations and 30% deposits.
-- Gallery — tapping a look starts booking that service.
-- 4-step booking flow: service + add-ons (live price/duration/deposit/balance updates) → date/time → customer details → demo Paystack checkout (bank transfer / card / USSD), ending in a booking reference.
-- Policies shown before payment.
-- Owner admin preview: today's bookings, deposits, and an editable price list that updates the site live.
-- Customer "My booking" lookup by reference.
+Apply migrations in order, then seed (sample data):
 
-## Sample content
+```bash
+supabase db push             # or run supabase/migrations/*.sql in the SQL editor
+psql "$DATABASE_URL" -f supabase/seed.sql
+```
 
-Services, prices, photos and reviews are **samples** to be replaced with Tiff's real ones. The checkout is a **demo** — real Paystack integration (test keys → live keys, webhook confirmation, settlement to the owner's bank account) comes once the owner's Paystack account setup is complete.
+## Scheduler / hosting note
 
-## Planned production stack
+`vercel.json` defines 1-minute and 5-minute cron jobs. **Vercel Hobby only
+allows daily cron; these frequencies require Vercel Pro** (verified
+2026-12-31, see docs/architecture.md). On Hobby, remove `crons` from
+`vercel.json` and drive `/api/jobs/*` from Supabase `pg_cron` or Upstash
+QStash with the `CRON_SECRET` bearer token instead.
 
-Next.js (App Router) + TypeScript, Tailwind CSS + shadcn/ui, Motion, Supabase (Postgres, Auth, Storage, row-level security), Drizzle ORM, React Hook Form + Zod, Paystack for deposits, Resend for email, deployed on Vercel.
+## Required environment
+
+See `.env.example`: Supabase URL/anon/service-role keys, Paystack secret +
+public keys, `PAYSTACK_WEBHOOK_SECRET` (whsec_…), legacy-signature
+transition flag, `CRON_SECRET`, hold duration.
