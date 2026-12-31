@@ -1,0 +1,34 @@
+import Link from "next/link";
+import type { Service } from "@/data/catalogue";
+import { formatNaira, priceBooking } from "@/features/booking/pricing";
+
+export const durationLabel = (mins: number) =>
+  mins >= 60 ? `${Math.floor(mins / 60)}h${mins % 60 ? ` ${mins % 60}m` : ""}` : `${mins} min`;
+
+export default function ServiceCard({ service }: { service: Service }) {
+  const { depositDueKobo } = priceBooking([{
+    priceKobo: service.priceKobo, durationMinutes: service.durationMinutes,
+    depositType: service.depositType, depositValue: service.depositValue, addOns: [],
+  }]);
+  return (
+    <article className="service-card">
+      <div>
+        <h3>{service.name}</h3>
+        <span className="tagline">{service.tagline}</span>
+      </div>
+      <p>{service.description}</p>
+      <ul>{service.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+      {service.addOns.length > 0 && (
+        <p className="muted">Add-ons: {service.addOns.map((a) => `${a.name} (+${formatNaira(a.priceKobo)})`).join(" · ")}</p>
+      )}
+      <div className="service-meta">
+        <span className="price">{formatNaira(service.priceKobo)}</span>
+        <span>{durationLabel(service.durationMinutes)}</span>
+        <span>Deposit {formatNaira(depositDueKobo)}</span>
+      </div>
+      <Link className="btn btn-dark" href={`/book?service=${service.slug}`} aria-label={`Book ${service.name}`}>
+        Book {service.name}
+      </Link>
+    </article>
+  );
+}

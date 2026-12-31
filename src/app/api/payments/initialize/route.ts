@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase";
+import { isDemoMode } from "@/lib/mode";
+import { initializeDemoPayment } from "@/features/demo/store";
 
 export const runtime = "nodejs";
 
@@ -15,6 +17,15 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
 
+  if (isDemoMode()) {
+    try {
+      const payment = initializeDemoPayment(parsed.data.bookingReference);
+      return NextResponse.json({ mode: "demo", reference: payment.reference, amountKobo: payment.amountKobo, simulated: true, note: "Demo checkout: no real payment is taken." });
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "payment_create_failed";
+      return NextResponse.json({ error: code }, { status: code === "booking_not_found" ? 404 : 409 });
+    }
+  }
   const supabase = createServiceClient();
   const { data: booking } = await supabase
     .from("bookings")

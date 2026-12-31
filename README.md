@@ -4,16 +4,31 @@ Premium booking platform for a beauty business offering **Makeup** and
 **Hair Styling**, owned by Tiff. Currency: Nigerian naira (₦). Deposits via
 Paystack. Architecture: see [docs/architecture.md](docs/architecture.md).
 
-> Branch `feat/nextjs-redesign`: **Phase 1 — foundation & booking
-> infrastructure**. The original one-page prototype (`index.html`) is
+> Branch `feat/nextjs-redesign`: **Phase 2 — customer-facing website &
+> booking experience** (on the Phase 1 foundation). The original one-page prototype (`index.html`) is
 > preserved in Git history on `main` and still present on this branch; the
-> public multi-page experience is Phase 2. Sample services/prices in
+> public multi-page experience is now built (Phase 2). Sample services/prices in
 > `supabase/seed.sql` are placeholders — replace with Tiff's real menu,
 > location, hours and portfolio before launch.
 
-## What's in Phase 1
+## What's in Phase 2 (plus Phase 1 foundation)
 
-- Next.js (App Router) + TypeScript scaffold; minimal placeholder page.
+- Premium editorial homepage, `/services` Hair/Makeup banners, dedicated
+  `/services/hair` + `/services/makeup` pages (sample menu labelled as such;
+  typographic photo placeholders until Tiff's portfolio arrives — no stock
+  presented as her work).
+- Complete booking journey at `/book`: combined Hair+Makeup, add-ons, live
+  availability, 30-min hold with countdown, Paystack deposit, payment-pending
+  polling, failed-payment retry, expired-hold recovery, verified confirmation
+  and `/my-booking` lookup (reference + email/phone).
+- Essential notifications (customer confirmation/payment/failure/expiry,
+  Tiff new-booking alert) via outbox + Resend or simulated sender.
+- Essential admin at `/admin`: bookings, cancel/reschedule, service pricing,
+  availability blocks, notification log. Live mode requires Supabase Auth +
+  owner/staff role checked server-side.
+- **Demo mode** until Supabase/Paystack are configured: same API routes backed
+  by an in-memory adapter implementing the Phase 1 rules, with a labelled
+  simulated checkout. Set the env vars to switch to the live RPC/Paystack path.
 - Supabase Postgres schema with database-level overlap prevention
   (exclusion constraint on buffer-inclusive reserved ranges), RLS on every
   table, immutable payment allocation ledger.
@@ -37,9 +52,10 @@ npm test                     # integration + signature tests
 npm run typecheck
 ```
 
-Without `PAYSTACK_SECRET_KEY`, payment initialization runs in simulated
-mode (no real checkout). Without Supabase env vars, API routes that need the
-database will error — the tests do not need a live Supabase project.
+Without Supabase env vars the site runs in **demo mode** (banner shown):
+sample catalogue, in-memory bookings, simulated Paystack checkout — fully
+clickable for review, no real booking/payment. With Supabase + Paystack keys
+set, the same routes use Postgres RPCs and real Paystack checkout.
 
 ## Database
 
