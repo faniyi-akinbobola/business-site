@@ -90,9 +90,7 @@ a { color: inherit; }
   .header-actions { display: flex; }
   .header-bar { gap: 1rem; padding-block: .8rem; }
   .logo .name { font-size: 1.6rem; }
-  .nav-cta-mobile { min-height: 42px; padding: .55rem 1.15rem; }
 }
-@media (max-width: 359px) { .nav-cta-mobile { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .nav-link::after, .nav-chevron, .menu-btn-lines span { transition: none; }
 }

@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 
 const header = readFileSync("src/components/SiteHeader.tsx", "utf8");
 const home = readFileSync("src/app/page.tsx", "utf8");
+const chrome = readFileSync("src/components/SiteChrome.tsx", "utf8");
 
 describe("site header", () => {
   it("nav is Services dropdown plus About, Gallery, My Booking, Book Now", () => {
@@ -22,6 +23,18 @@ describe("site header", () => {
     expect(header).toContain('e.key !== "Escape"');
     expect(header).toContain("usePathname");
     expect(header).toContain('aria-controls="mobile-menu"');
+  });
+
+  it("mobile header bar has no Book Now button; it lives in the menu panel and desktop nav", () => {
+    expect(header).not.toContain("nav-cta-mobile");
+    expect(header).toContain("mobile-menu-cta");
+    expect(header.match(/Book Now/g)).toHaveLength(2);
+  });
+
+  it("footer socials include TikTok as a labelled TBC chip, not a dead link", () => {
+    expect(chrome).toContain("TikTok, handle TBC");
+    expect(chrome).toContain("Instagram, handle TBC");
+    expect(chrome).toContain("WhatsApp, number TBC");
   });
 
   it("no public admin links in the header", () => {

@@ -26,6 +26,9 @@ const InstagramIcon = () => (
 const WhatsAppIcon = () => (
   <svg {...iconProps}><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z" /><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1-1.5 2.5 1c-.3 1.5-1.3 2.2-2.8 2C10.5 15.7 8.3 13.5 7.5 8.8c-.2-1.5.5-2.5 2-2.8l1 2.5L9 9.5Z" /></svg>
 );
+const TikTokIcon = () => (
+  <svg {...iconProps}><path d="M16 4v9.5a3.5 3.5 0 1 1-3-3.46" /><path d="M16 4c.3 2.3 1.8 3.9 4 4.2" /></svg>
+);
 const MailIcon = () => (
   <svg {...iconProps}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
 );
@@ -60,6 +63,7 @@ export function SiteFooter() {
             <ul className="footer-socials" aria-label="Contact channels (details to be confirmed)">
               <li><span className="footer-chip"><InstagramIcon /> Instagram, handle TBC</span></li>
               <li><span className="footer-chip"><WhatsAppIcon /> WhatsApp, number TBC</span></li>
+              <li><span className="footer-chip"><TikTokIcon /> TikTok, handle TBC</span></li>
               <li><span className="footer-chip"><MailIcon /> Email, TBC</span></li>
             </ul>
           </div>

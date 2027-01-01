@@ -125,7 +125,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="header-actions">
-          <Link href="/book" className="btn btn-primary nav-cta nav-cta-mobile">Book Now</Link>
           <button
             type="button"
             className="menu-btn"
