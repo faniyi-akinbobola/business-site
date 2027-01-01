@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BUSINESS } from "@/data/catalogue";
 import { isDemoMode } from "@/lib/mode";
+import { SiteHeader } from "@/components/SiteHeader";
+
+export { SiteHeader };
 
 export function DemoBanner() {
   if (!isDemoMode()) return null;
@@ -9,26 +12,6 @@ export function DemoBanner() {
     <div className="demo-banner" role="note">
       <strong>Demo mode</strong>, sample services &amp; prices, simulated payments. No real booking or payment is taken yet.
     </div>
-  );
-}
-
-export function SiteHeader() {
-  return (
-    <header className="site-header">
-      <div className="wrap">
-        <Link href="/" className="logo" aria-label={`${BUSINESS.name} home`}>
-          <span className="name">Tiffe</span>
-          <span className="sub">Beauty Studio</span>
-        </Link>
-        <nav className="main-nav" aria-label="Main">
-          <Link href="/services">Services</Link>
-          <Link href="/services/hair">Hair</Link>
-          <Link href="/services/makeup">Makeup</Link>
-          <Link href="/my-booking">My Booking</Link>
-          <Link href="/book" className="btn btn-primary">Book Now</Link>
-        </nav>
-      </div>
-    </header>
   );
 }
 
@@ -71,7 +54,7 @@ export function SiteFooter() {
             </Link>
             <p className="footer-tagline">
               Hair and makeup by Tiffe, considered, composed, and booked in minutes.
-              No DMs, no guesswork: pick a real slot, secure it with a deposit, arrive &amp; glow.
+              Clear prices, real slots and instant confirmation: secure your slot with a deposit, then arrive &amp; glow.
             </p>
             {/* Handles are not confirmed yet, so these are labelled chips, not dead links. */}
             <ul className="footer-socials" aria-label="Contact channels (details to be confirmed)">
@@ -87,6 +70,8 @@ export function SiteFooter() {
               <li><Link href="/services">All services</Link></li>
               <li><Link href="/services/hair">Hair</Link></li>
               <li><Link href="/services/makeup">Makeup</Link></li>
+              <li><Link href="/about">About Tiffe</Link></li>
+              <li><Link href="/gallery">Gallery</Link></li>
               <li><Link href="/book">Book an appointment</Link></li>
               <li><Link href="/my-booking">Find my booking</Link></li>
             </ul>

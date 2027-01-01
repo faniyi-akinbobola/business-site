@@ -69,8 +69,8 @@ export default function HomePage() {
           <Reveal>
             <div className="section-head">
               <p className="eyebrow">How booking works</p>
-              <h2>No DMs. No guesswork.</h2>
-              <p className="muted">Clear terms from the start, confirmed instantly, here is the whole journey.</p>
+              <h2>Clear prices. Real slots. Instant confirmation.</h2>
+              <p className="muted">Clear terms from the start, here is the whole journey.</p>
             </div>
           </Reveal>
           <div className="steps-grid">
