@@ -30,6 +30,12 @@ export default function AdminLoginPage() {
       <section className="panel">
         <p className="eyebrow">Studio admin</p>
         <h2>Owner sign in</h2>
+        <p className="muted">
+          This is Tiff&apos;s private dashboard for managing bookings, services, pricing and
+          availability — customers never need it (they book as guests and use
+          {" "}<Link href="/my-booking">My Booking</Link> with their reference + email/phone).
+          It&apos;s linked discreetly in the footer, not the main navigation.
+        </p>
         {supabaseConfigured ? (
           <form onSubmit={signIn}>
             <div className="field"><label htmlFor="email">Email</label>
@@ -38,14 +44,20 @@ export default function AdminLoginPage() {
               <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
             {error && <div className="alert alert-error" role="alert">{error}</div>}
             <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-            <p className="muted" style={{ fontSize: ".88rem" }}>Access is verified server-side against your Supabase Auth account and owner/staff role on every request.</p>
+            <p className="muted" style={{ fontSize: ".88rem" }}>
+              Live mode: sign in with the owner email/password created in Supabase Auth.
+              Access is verified server-side against that account and its owner/staff role on
+              every request — knowing this URL alone grants nothing.
+            </p>
           </form>
         ) : (
           <>
             <div className="alert alert-info">
-              <strong>Demo mode:</strong> Supabase isn&apos;t configured yet, so there are no real accounts or customer
-              records. The demo admin shows sample bookings only. Live mode requires Supabase Auth sign-in plus an
-              owner/staff role, verified server-side.
+              <strong>Demo mode — no login needed:</strong> Supabase isn&apos;t configured yet, so there are no
+              real accounts or customer records to protect. The demo admin opens straight onto sample
+              bookings so you can explore it. Once Supabase is connected, this page becomes a real
+              email/password sign-in (Supabase Auth + owner/staff role, verified server-side) and
+              the demo shortcut disappears.
             </div>
             <Link href="/admin" className="btn btn-primary">Open demo admin</Link>
           </>

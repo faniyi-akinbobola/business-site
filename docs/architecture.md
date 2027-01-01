@@ -225,6 +225,16 @@ Routes: `/`, `/services`, `/services/hair`, `/services/makeup`,
 Public nav: Services · Hair · Makeup · My Booking · Book Now (no owner
 sign-in; discreet footer admin link).
 
+Accounts: customers book as **guests** — no sign-up/login. Identity for
+lookup is booking reference + registered email/phone (verified, rate-limited).
+"Studio admin" in the footer is Tiff's private dashboard (bookings, services,
+pricing, availability), deliberately kept out of the main nav. In demo mode
+(no Supabase env) `/admin/login` explains there are no real accounts and opens
+the sample-data demo admin without credentials; in live mode it is a Supabase
+Auth email/password sign-in, with owner/staff role verified server-side on
+every admin request. Footer social/contact entries are labelled "TBC" chips,
+not dead links, until Tiff confirms her Instagram/WhatsApp/email.
+
 Design: "Noir & Pearl" editorial identity (chosen by the user 2027-01-01) —
 near-black espresso (#171210), warm white/pearl background, soft taupe
 neutrals, muted bronze accent used sparingly; serif display type, asymmetric

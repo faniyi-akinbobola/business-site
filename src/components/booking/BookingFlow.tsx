@@ -324,7 +324,8 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         {step === "details" && (
           <section className="panel" aria-labelledby="step-details">
             <h2 id="step-details">Your details</h2>
-            <p className="muted">Confirmation and reminders go to this email and phone. {slot && <>Appointment: <strong>{dateTimeLabel(slot)}</strong>.</>}</p>
+            <p className="muted">No account needed — book as a guest. Confirmation, reminders and a secure
+              booking-lookup link go to this email and phone. {slot && <>Appointment: <strong>{dateTimeLabel(slot)}</strong>.</>}</p>
             <form onSubmit={(e) => { e.preventDefault(); void createHoldAndPay(); }} noValidate>
               <div className="field">
                 <label htmlFor="fullName">Full name</label>
