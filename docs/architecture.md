@@ -1,9 +1,9 @@
-# Tiff Beauty Studio — Architecture
+# Tiffe Beauty Studio — Architecture
 
 Premium multi-page beauty booking platform (Hair + Makeup), Paystack deposits,
 Supabase backend. This document is the Phase 1 implementation record; the
 approved design direction (editorial luxury, mobile-first, identity derived
-from Tiff's portfolio) is implemented in Phase 2.
+from Tiffe's portfolio) is implemented in Phase 2 (see Phase 2 section below).
 
 ## Project directory structure
 
@@ -14,41 +14,46 @@ business-site/
 ├── package.json / tsconfig.json / next.config.ts / vitest.config.ts
 ├── vercel.json                     # cron schedules (requires Vercel Pro, see Scheduler)
 ├── .env.example
-├── public/images/{brand,services,gallery}/        # Phase 2 assets
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx  page.tsx                   # Phase 1 placeholder only
-│   │   ├── (marketing)/                          # Phase 2: homepage, services,
-│   │   │                                         #   services/hair, services/makeup,
-│   │   │                                         #   gallery, about, contact
-│   │   ├── (booking)/book/                       # Phase 2 booking flow
-│   │   ├── my-booking/                           # Phase 3 verified lookup
-│   │   ├── admin/                                # Phase 1/2 dashboard
+│   │   ├── layout.tsx  globals.css # design system (plain CSS, no Tailwind: lower build risk, light bundle)
+│   │   ├── page.tsx                # / homepage (editorial hero, Hair/Makeup banners, signature services)
+│   │   ├── services/page.tsx       # /services selection (two prominent banners)
+│   │   ├── services/[category]/    # /services/hair, /services/makeup (SSG)
+│   │   ├── book/page.tsx           # /book (?service=slug, ?category= preselection)
+│   │   ├── book/confirmation/[reference]/  # verified confirmation
+│   │   ├── my-booking/             # verified lookup (reference + email/phone)
+│   │   ├── admin/  admin/login/    # essential admin (bookings, pricing, blocks, notifications)
 │   │   └── api/
-│   │       ├── availability/route.ts
-│   │       ├── bookings/route.ts                 # create hold (RPC-backed)
-│   │       ├── payments/initialize/route.ts      # Paystack initialize (DB amount)
-│   │       ├── webhooks/paystack/route.ts        # raw-body verify -> inbox -> 200
+│   │       ├── services/route.ts
+│   │       ├── availability/route.ts       # date+duration -> bookable slots
+│   │       ├── bookings/route.ts           # create hold (RPC live / demo adapter)
+│   │       ├── bookings/[reference]/route.ts  # verified lookup/status polling
+│   │       ├── payments/initialize/route.ts   # Paystack initialize (DB amount)
+│   │       ├── payments/demo-outcome/route.ts # DEMO ONLY simulated webhook outcome
+│   │       ├── admin/route.ts              # admin state + actions (auth-checked live)
+│   │       ├── webhooks/paystack/route.ts  # raw-body verify -> inbox -> 200
 │   │       └── jobs/{expire-holds,process-webhooks,
 │   │                 reconcile-payments,send-notifications}/route.ts
-│   ├── components/{ui,aceternity,react-bits,layout,marketing,services,booking,admin}/
-│   │                                         # Phase 2; copied-in, customized, pruned
+│   ├── components/
+│   │   ├── SiteChrome.tsx          # header/nav/footer, demo banner, photo panels
+│   │   ├── ServiceCard.tsx  Reveal.tsx   # reveal = copy-in, reduced-motion safe
+│   │   └── booking/BookingFlow.tsx # 4-step journey + summary + demo checkout
+│   ├── data/catalogue.ts           # single SAMPLE catalogue (mirrors seed.sql)
 │   ├── features/
-│   │   ├── booking/{normalize.ts,pricing.ts,holds.ts}
+│   │   ├── booking/{normalize.ts,pricing.ts,holds.ts,window.ts}
 │   │   ├── payments/{signature.ts,webhook-processor.ts,reconcile.ts}
-│   │   ├── services/  notifications/  admin/     # Phase 2
-│   ├── lib/{supabase.ts,rate-limit.ts}
-│   └── config/  hooks/  types/  styles/  data/   # Phase 2
+│   │   ├── notifications/{templates.ts,sender.ts}  # Resend or simulated
+│   │   └── demo/store.ts           # demo adapter (see below)
+│   └── lib/{supabase.ts,rate-limit.ts,mode.ts}
 ├── supabase/
-│   ├── migrations/
-│   │   ├── 0001_schema.sql         # tables, enums, exclusion constraint, immutability
-│   │   ├── 0002_rls.sql            # row level security policies
-│   │   └── 0003_rpcs.sql           # transactional domain operations
+│   ├── migrations/{0001_schema,0002_rls,0003_rpcs}.sql
 │   └── seed.sql                    # SAMPLE services/settings (replace before launch)
 └── tests/
     ├── helpers/db.ts               # real Postgres (PGlite) + migrations
-    ├── booking.test.ts             # critical failure scenarios
-    └── signature.test.ts           # webhook signing + normalization
+    ├── booking.test.ts             # Phase 1 critical failure scenarios
+    ├── signature.test.ts           # webhook signing + normalization
+    └── journey.test.ts             # Phase 2 journey (combined, failure, expiry, admin)
 ```
 
 ## Data model
@@ -59,7 +64,7 @@ Money is integer **kobo**; times are `timestamptz` (UTC), displayed Africa/Lagos
   (normalized email/phone, `auth_user_id` nullable for guests)
 - `service_categories`, `services` (price, duration, prep/cleanup buffers,
   deposit rule), `add_ons`, `service_add_ons`
-- `resources` (MVP: one — Tiff), `business_hours`, `availability_blocks`
+- `resources` (MVP: one — Tiffe), `business_hours`, `availability_blocks`
 - `bookings` — status enum `held/confirmed/expired/cancelled/completed/
   no_show/recovery_pending/payment_conflict`; `reserved_range` includes
   buffers; totals snapshotted. **Exclusion constraint**: no two bookings in
@@ -116,7 +121,7 @@ allocations — never a hand-edited number.
 5. **Late payment** (hold expired): slot still free → recover and confirm.
    Slot taken → `recovery_pending`, customer offered alternatives with a
    deadline (12h, or 2h before the appointment, whichever sooner; min 30
-   min), Tiff notified. `recover_late_payment` is transactional: rechecks
+   min), Tiffe notified. `recover_late_payment` is transactional: rechecks
    availability and atomically reserves the alternative (exclusion
    constraint backstop) **before** applying the payment allocation.
    Decline/deadline → refund queued; refund failure → admin attention queue.
@@ -125,7 +130,7 @@ allocations — never a hand-edited number.
    bookings near hold expiry, using the same idempotent confirmation path.
 7. Cancellation policy (no deposit credits in v1): cancel ≥48h → full
    deposit refund; one free reschedule ≥48h; <48h/no-show → deposit
-   forfeited; Tiff cancels → full refund. Rules in `site_settings`.
+   forfeited; Tiffe cancels → full refund. Rules in `site_settings`.
 
 ## Webhook signing (verified against Paystack docs, 2026-12-31)
 
@@ -173,6 +178,16 @@ no public access; authenticated customers see only their own rows; admin via
 `profiles.role`. Guest lookup (Phase 3) via verified server endpoint
 (reference + email/phone, rate-limited). Service-role key server-only.
 
+### Booking window
+
+Customers can book up to **60 days ahead** by default
+(`NEXT_PUBLIC_BOOKING_WINDOW_DAYS`, read on client and server so they
+always agree). The date picker pages a week at a time with month labels
+and prev/next-week navigation; closed Sundays render disabled. The
+window is enforced server-side in the availability API, demo adapter and
+hold creation (`outside_booking_window`), not just hidden in the UI.
+(Previously the picker hardcoded 14 days, hiding later availability.)
+
 ## Phases
 
 - **Phase 1 (this branch)**: schema/RLS/RPCs, holds, Paystack
@@ -199,4 +214,87 @@ claim/fail/requeue/lease-expiry conditional completion, signature schemes
 (valid/tampered/replay/legacy transition), phone/email normalization.
 
 Not yet verified live: Supabase project, Paystack account/keys/webhook
-delivery, Vercel deployment/cron plan. Those need Tiff's accounts.
+delivery, Vercel deployment/cron plan. Those need Tiffe's accounts.
+
+
+## Phase 2 — customer-facing website & booking experience
+
+Routes: `/`, `/services`, `/services/hair`, `/services/makeup`,
+`/book` (preselection via `?service=<slug>` / `?category=<hair|makeup>`),
+`/book/confirmation/[reference]`, `/my-booking`, `/admin`, `/admin/login`.
+Public nav: Services · Hair · Makeup · My Booking · Book Now (no owner
+sign-in; no admin link anywhere on the public site, footer included).
+
+Accounts: customers book as **guests** — no sign-up/login ("No account needed
+to book" is shown before the journey begins; full name, email and phone are
+collected). Identity for lookup is booking reference + registered email/phone
+(verified, rate-limited, generic errors). A verified lookup issues a
+short-lived (15-minute) HMAC-signed manage token scoped to that booking;
+sensitive actions (customer cancellation) require it.
+
+Admin: **no public-facing admin links anywhere, including the footer.**
+Tiffe/staff reach the dashboard directly at `/admin` / `/admin/login`
+(bookmark it). Unauthenticated `/admin` redirects to `/admin/login`.
+Live mode is Supabase Auth email/password with owner/staff role verified
+server-side on every admin page/API/action, RLS maintained, and **no public
+admin registration** — owner/staff accounts are provisioned or invited via
+Supabase only. Demo mode auto-enables in development (unless `DEMO_MODE=false`) on a
+non-production build and is entered only through `/admin/login` (demo cookie
+gate); production builds never serve demo/sample data — without Supabase
+configuration, APIs return `503 setup_required` and `/admin/login` shows a
+setup-required notice. Hiding the URL is not the security mechanism.
+
+Name note (2027-01-01): the owner is **Tiffe** (with an e), corrected from
+"Tiff"; working name "Tiffe Beauty Studio". Earlier domain/handle checks were
+run against the "Tiff" spelling and must be rechecked for "Tiffe" before
+buying a domain or locking handles. Footer social/contact entries are labelled "TBC" chips,
+not dead links, until Tiffe confirms her Instagram/WhatsApp/email.
+
+Design: "Noir & Pearl" editorial identity (chosen by the user 2027-01-01) —
+near-black espresso (#171210), warm white/pearl background, soft taupe
+neutrals, muted bronze accent used sparingly; serif display type, asymmetric
+banners that stack on mobile. Interim pending Tiffe's portfolio photography,
+against which the palette will be checked.
+No portfolio photos exist yet, so visual panels are typographic/gradient
+placeholders explicitly captioned as such — no stock presented as Tiffe's
+work. Sample services/prices are labelled sample throughout. Plain global
+CSS (no Tailwind) chosen for build reliability and bundle weight; one
+copy-in reveal animation, disabled under `prefers-reduced-motion`.
+
+Booking journey: services (multi-select across Hair+Makeup, add-ons) →
+date/time (live availability, combined duration) → details (validated,
+normalized) → hold (30-min countdown) → Paystack deposit → payment-pending
+polling → verified confirmation. Failed payment keeps the hold and offers
+retry with a new attempt; expired hold releases the slot with a restart
+path. Loading, empty, error, success and pending states throughout.
+
+### Demo adapter vs live path
+
+Until Supabase/Paystack are configured, the same API routes run against
+`src/features/demo/store.ts`: an in-memory persistence/payment simulator
+implementing the Phase 1 rules (independent email/phone hold limits, expiry,
+buffer-inclusive overlap, combined pricing via shared `priceBooking`, single
+deposit allocation, duplicate-payment refund queue, notification outbox)
+with a clearly-labelled demo checkout (success/failure/pending). It is not
+a second production implementation: setting `NEXT_PUBLIC_SUPABASE_URL` +
+`SUPABASE_SERVICE_ROLE_KEY` switches routes to the Postgres RPCs, and
+`PAYSTACK_SECRET_KEY` enables real Paystack checkout + webhook confirmation.
+Demo mode shows a banner on every page; demo admin contains sample data only.
+Live admin requires a Supabase Auth bearer token whose profile role is
+owner/staff, checked server-side on every admin API request.
+
+### Notifications
+
+Outbox-based (`notifications` table live; in-memory outbox in demo) with
+templates for customer booking confirmation, payment confirmation, payment
+failure, hold expiry, cancellation, rescheduling, and new-booking alert to
+Tiffe. Sender: Resend when `RESEND_API_KEY` is set, otherwise simulated and
+logged — never silently dropped. `send-notifications` job claims, sends and
+conditionally completes; failures back off for retry.
+
+### Still needed from Tiffe before launch
+
+Business name confirmation, real service list/prices/durations/add-ons,
+deposit rule, cancellation policy, working hours, studio location,
+portfolio photos, Instagram/WhatsApp contact, Paystack account
+(Starter vs CAC-registered), Supabase project, Resend/domain setup.

@@ -77,7 +77,7 @@ create table service_add_ons (
   primary key (service_id, add_on_id)
 );
 
--- Who/what gets booked. MVP: one resource (Tiff). Schema supports more artists later.
+-- Who/what gets booked. MVP: one resource (Tiffe). Schema supports more artists later.
 create table resources (
   id uuid primary key default gen_random_uuid(),
   name text not null,

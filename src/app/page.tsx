@@ -1,9 +1,106 @@
-// Phase 1 placeholder. The public multi-page experience is Phase 2.
+import Link from "next/link";
+import { PageShell, PhotoPanel } from "@/components/SiteChrome";
+import Reveal from "@/components/Reveal";
+import { BUSINESS } from "@/data/catalogue";
+
 export default function HomePage() {
   return (
-    <main>
-      <h1>Tiff Beauty Studio</h1>
-      <p>Booking platform foundation is being built. Public pages arrive in Phase 2.</p>
-    </main>
+    <PageShell>
+      <section className="hero">
+        <div className="wrap">
+          <div>
+            <p className="eyebrow">Hair · Makeup · By Tiffe</p>
+            <h1>Beauty, <em>composed</em>, never rushed.</h1>
+            <p className="lede">
+              A studio for hair and makeup that looks like you on your best day.
+              Clear prices, honest timings, and a booking that takes minutes, with your deposit secured online and the balance on the day.
+            </p>
+            <div className="hero-actions">
+              <Link href="/book" className="btn btn-primary">Book an appointment</Link>
+              <Link href="/services" className="btn btn-ghost">Explore services</Link>
+            </div>
+            <div className="hero-stats">
+              <div><strong>{BUSINESS.depositPercent}%</strong><span>deposit to secure your slot</span></div>
+              <div><strong>48 hrs</strong><span>free cancellation window</span></div>
+              <div><strong>Hair + Makeup</strong><span>booked together, one visit</span></div>
+            </div>
+          </div>
+          <PhotoPanel variant="makeup" word="Tiffe"
+            caption="Portfolio photography of Tiffe's work will live here, no stock images, only her real clients and craft." />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <Reveal>
+            <div className="section-head">
+              <p className="eyebrow">Start here</p>
+              <h2>Two crafts, one chair.</h2>
+              <p className="muted">Choose a path, or book Hair and Makeup together in a single appointment with one deposit.</p>
+            </div>
+          </Reveal>
+          <div className="split-banners">
+            <Reveal>
+              <Link href="/services/hair" className="banner-card" aria-label="Explore Hair services">
+                <PhotoPanel variant="hair" word="Hair" />
+                <div className="banner-body">
+                  <h3>Hair</h3>
+                  <p>Explore the hair menu, every service timed and priced before you commit.</p>
+                  <div className="banner-foot"><span className="btn btn-primary">Explore Hair</span></div>
+                </div>
+              </Link>
+            </Reveal>
+            <Reveal delay={120}>
+              <Link href="/services/makeup" className="banner-card" aria-label="Explore Makeup services">
+                <PhotoPanel variant="makeup" word="Makeup" />
+                <div className="banner-body">
+                  <h3>Makeup</h3>
+                  <p>Explore the makeup menu, every look described, timed and priced upfront.</p>
+                  <div className="banner-foot"><span className="btn btn-primary">Explore Makeup</span></div>
+                </div>
+              </Link>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <Reveal>
+            <div className="section-head">
+              <p className="eyebrow">How booking works</p>
+              <h2>Clear prices. Real slots. Instant confirmation.</h2>
+              <p className="muted">Clear terms from the start, here is the whole journey.</p>
+            </div>
+          </Reveal>
+          <div className="steps-grid">
+            {[
+              ["01", "Choose your services", "Pick Hair, Makeup, or both together in one appointment. Prices, timings and add-ons are clear before you commit."],
+              ["02", "Pick a real slot", "Live availability only, and your slot is held while you pay, so nobody can take it mid-checkout."],
+              ["03", "Secure with a deposit", `Pay ${BUSINESS.depositPercent}% via Paystack, card, bank transfer or USSD. Your booking is confirmed from Paystack directly and sent to your inbox. Balance on the day.`],
+              ["04", "Arrive & glow", BUSINESS.cancellation],
+            ].map(([num, title, body]) => (
+              <Reveal key={num}><div className="step-card"><span className="num">{num}</span><h3>{title}</h3><p className="muted">{body}</p></div></Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <Reveal>
+            <div className="cta-band">
+              <p className="eyebrow">Your chair is waiting</p>
+              <h2>Book Hair, Makeup, or the full transformation.</h2>
+              <p style={{ color: "var(--pearl-soft)" }}>{BUSINESS.hours.label}. {BUSINESS.locationLabel}.</p>
+              <div className="hero-actions" style={{ justifyContent: "center" }}>
+                <Link href="/book" className="btn btn-primary">Book now</Link>
+                <Link href="/services" className="btn btn-ghost" style={{ color: "var(--pearl)" }}>See all services</Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    </PageShell>
   );
 }
