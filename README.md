@@ -27,7 +27,7 @@ Paystack. Architecture: see [docs/architecture.md](docs/architecture.md).
 - Essential admin at `/admin`: bookings, cancel/reschedule, service pricing,
   availability blocks, notification log. Live mode requires Supabase Auth +
   owner/staff role checked server-side.
-- **Demo mode** (local development only): set `DEMO_MODE=true` in `.env.local`
+- **Demo mode** (local development only): auto-enabled in development (set `DEMO_MODE=false` to disable)
   (see `.env.example`). Same API routes backed by an in-memory adapter
   implementing the Phase 1 rules, with a labelled simulated checkout. Demo
   mode never runs in production builds; production without Supabase

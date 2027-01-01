@@ -9,7 +9,7 @@ export function generateStaticParams() { return [{ category: "hair" }, { categor
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   const cat = CATEGORIES[category as CategorySlug];
-  return { title: cat ? `${cat.name} — Tiffe Beauty Studio` : "Services" };
+  return { title: cat ? `${cat.name} | Tiffe Beauty Studio` : "Services" };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
@@ -41,7 +41,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           </div>
           <div style={{ marginBottom: "2.5rem" }}>
             <PhotoPanel variant={cat} word={CATEGORIES[cat].name}
-              caption={`Tiffe's ${CATEGORIES[cat].name.toLowerCase()} portfolio will appear here — real client work only, never stock presented as hers.`} />
+              caption={`Tiffe's ${CATEGORIES[cat].name.toLowerCase()} portfolio will appear here, real client work only, never stock presented as hers.`} />
           </div>
           <div className="service-grid">
             {services.map((s, i) => <Reveal key={s.slug} delay={i * 80}><ServiceCard service={s} /></Reveal>)}
@@ -56,7 +56,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           <div className="policy-grid">
             <div className="policy-card"><h3>Deposit</h3><p className="muted">{BUSINESS.depositPercent}% via Paystack (card, bank transfer or USSD) secures your slot. The balance is due on the day.</p></div>
             <div className="policy-card"><h3>Cancellation</h3><p className="muted">{BUSINESS.cancellation}</p></div>
-            <div className="policy-card"><h3>Combine &amp; save a trip</h3><p className="muted">Add {CATEGORIES[other].name} to the same visit — combined time and one deposit, calculated for you.</p>
+            <div className="policy-card"><h3>Combine &amp; save a trip</h3><p className="muted">Add {CATEGORIES[other].name} to the same visit, combined time and one deposit, calculated for you.</p>
               <p><Link href="/book">Book Hair + Makeup together →</Link></p></div>
             <div className="policy-card"><h3>Hours</h3><p className="muted">{BUSINESS.hours.label}. {BUSINESS.locationLabel}.</p></div>
           </div>

@@ -41,7 +41,7 @@ export default function AdminLoginForm({ mode }: { mode: AdminLoginMode }) {
       <h2>Owner sign in</h2>
       <p className="muted">
         This is Tiffe&apos;s private dashboard for managing bookings, services, pricing and
-        availability. It is not linked anywhere on the public website — bookmark this page.
+        availability. It is not linked anywhere on the public website, bookmark this page.
         Customers never need it: they book as guests and use{" "}
         <Link href="/my-booking">My Booking</Link> with their reference + email/phone.
       </p>
@@ -54,7 +54,7 @@ export default function AdminLoginForm({ mode }: { mode: AdminLoginMode }) {
           {error && <div className="alert alert-error" role="alert">{error}</div>}
           <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
           <p className="muted" style={{ fontSize: ".88rem" }}>
-            Owner/staff accounts only — there is no public registration. New staff accounts are
+            Owner/staff accounts only, there is no public registration. New staff accounts are
             provisioned or invited by the owner. Access is verified server-side against your
             account and owner/staff role on every request; knowing this URL alone grants nothing.
           </p>

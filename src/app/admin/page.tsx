@@ -144,7 +144,7 @@ export default function AdminPage() {
                 })}
               </tbody>
             </table></div>
-            <p className="muted" style={{ fontSize: ".88rem" }}>Price changes apply to new bookings only — existing bookings keep their snapshot.</p>
+            <p className="muted" style={{ fontSize: ".88rem" }}>Price changes apply to new bookings only, existing bookings keep their snapshot.</p>
           </section>
 
           <section className="panel" aria-labelledby="admin-availability">
@@ -158,7 +158,7 @@ export default function AdminPage() {
                 Block day
               </button>
             </div>
-            {state.blocks.length > 0 && <ul>{state.blocks.map((b) => <li key={b.date}>{b.date} — {b.reason}</li>)}</ul>}
+            {state.blocks.length > 0 && <ul>{state.blocks.map((b) => <li key={b.date}>{b.date}, {b.reason}</li>)}</ul>}
           </section>
 
           <section className="panel" aria-labelledby="admin-notifications">

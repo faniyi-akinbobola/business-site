@@ -7,7 +7,7 @@ export function DemoBanner() {
   if (!isDemoMode()) return null;
   return (
     <div className="demo-banner" role="note">
-      <strong>Demo mode</strong> — sample services &amp; prices, simulated payments. No real booking or payment is taken yet.
+      <strong>Demo mode</strong>, sample services &amp; prices, simulated payments. No real booking or payment is taken yet.
     </div>
   );
 }
@@ -70,14 +70,14 @@ export function SiteFooter() {
               <span className="sub">Beauty Studio</span>
             </Link>
             <p className="footer-tagline">
-              Hair and makeup by Tiffe — considered, composed, and booked in minutes.
+              Hair and makeup by Tiffe, considered, composed, and booked in minutes.
               No DMs, no guesswork: pick a real slot, secure it with a deposit, arrive &amp; glow.
             </p>
             {/* Handles are not confirmed yet, so these are labelled chips, not dead links. */}
             <ul className="footer-socials" aria-label="Contact channels (details to be confirmed)">
-              <li><span className="footer-chip"><InstagramIcon /> Instagram — handle TBC</span></li>
-              <li><span className="footer-chip"><WhatsAppIcon /> WhatsApp — number TBC</span></li>
-              <li><span className="footer-chip"><MailIcon /> Email — TBC</span></li>
+              <li><span className="footer-chip"><InstagramIcon /> Instagram, handle TBC</span></li>
+              <li><span className="footer-chip"><WhatsAppIcon /> WhatsApp, number TBC</span></li>
+              <li><span className="footer-chip"><MailIcon /> Email, TBC</span></li>
             </ul>
           </div>
 
@@ -106,7 +106,7 @@ export function SiteFooter() {
             <ul className="footer-info">
               <li><ShieldIcon /><span>Deposit: {BUSINESS.depositPercent}% via Paystack (card, transfer or USSD), balance on the day.</span></li>
               <li><span>{BUSINESS.cancellation}</span></li>
-              <li><span>No account needed to book — confirmation and a secure lookup link come by email/phone.</span></li>
+              <li><span>No account needed to book, confirmation and a secure lookup link come by email/phone.</span></li>
             </ul>
           </div>
         </div>
@@ -121,7 +121,7 @@ export function SiteFooter() {
 
 export function PhotoPanel({ variant, word, caption }: { variant: "hair" | "makeup"; word: string; caption?: string }) {
   return (
-    <div className={`photo-panel ${variant}`} role="img" aria-label={`${word} — portfolio photography coming soon`}>
+    <div className={`photo-panel ${variant}`} role="img" aria-label={`${word}, portfolio photography coming soon`}>
       <span className="big-word" aria-hidden="true">{word}</span>
       {caption ? <p className="caption">{caption}</p> : null}
     </div>

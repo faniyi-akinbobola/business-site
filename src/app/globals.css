@@ -1,4 +1,4 @@
-/* Tiffe Beauty Studio — "Noir & Pearl" editorial identity (chosen by the
+/* Tiffe Beauty Studio, "Noir & Pearl" editorial identity (chosen by the
    user 2027-01-01, interim pending Tiffe's portfolio photography):
    near-black espresso, warm white/pearl, soft taupe neutrals, muted
    bronze accent used sparingly. All text pairings meet WCAG AA. */
@@ -109,15 +109,20 @@ a { color: inherit; }
 .section { padding-block: clamp(3.5rem, 8vw, 6rem); }
 .section-head { max-width: 42rem; margin-bottom: 2.5rem; }
 .section-head h2 { font-family: var(--serif); font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.1; margin: .5rem 0 .8rem; color: var(--noir); }
-.split-banners { display: grid; gap: 1.4rem; align-items: stretch; }
+.split-banners { display: grid; gap: 1.4rem; align-items: stretch; grid-auto-rows: 1fr; }
 .split-banners > .reveal { height: 100%; }
 .split-banners > * { min-width: 0; }
 @media (min-width: 820px) { .split-banners { grid-template-columns: 1fr 1fr; } }
 .banner-card { position: relative; display: flex; flex-direction: column; height: 100%; text-decoration: none;
   border-radius: calc(var(--radius) + 8px); overflow: hidden; color: #fff; box-shadow: var(--shadow); }
-.banner-card .photo-panel { flex: 1 1 auto; min-height: 300px; border-radius: 0; box-shadow: none; }
-.banner-card .banner-body { position: relative; z-index: 2; padding: 1.6rem;
+.banner-card .photo-panel { flex: 0 0 340px; height: 340px; min-height: 340px; border-radius: 0; box-shadow: none; }
+.banner-card .photo-panel .caption { height: 6.2rem; display: flex; align-items: center; }
+@media (max-width: 560px) { .banner-card .photo-panel { flex-basis: 300px; height: 300px; min-height: 300px; } }
+.banner-card .banner-body { position: relative; z-index: 2; padding: 1.6rem; flex: 1 1 auto;
+  display: flex; flex-direction: column;
   background: linear-gradient(150deg, var(--noir) 0%, var(--espresso) 100%); }
+.banner-foot { margin-top: auto; padding-top: 1.2rem; display: grid; gap: .9rem; justify-items: start; }
+.banner-foot p { margin: 0; }
 .banner-card h3 { font-family: var(--serif); font-size: 2.6rem; margin: 0 0 .4rem; }
 .banner-card p { color: var(--pearl-soft); max-width: 26rem; margin: 0 0 1.2rem; }
 .banner-card:hover .btn { background: var(--bronze-dark); }
@@ -252,3 +257,8 @@ a { color: inherit; }
   .steps-grid > *, .service-grid > *, .policy-grid > * { height: auto; }
   .step-card, .service-card, .policy-card { height: auto; }
 }
+
+.add-category { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: 1.8rem;
+  padding: 1rem 1.2rem; border: 1.5px dashed var(--taupe); border-radius: 14px; }
+.btn-disabled { opacity: .45; cursor: not-allowed; }
+.pick-hint { align-self: center; font-size: .9rem; color: var(--bronze-dark); font-weight: 600; }

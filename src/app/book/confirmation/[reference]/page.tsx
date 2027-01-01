@@ -69,7 +69,7 @@ export default function ConfirmationPage({ params }: { params: Promise<{ referen
             ) : (
               <>
                 <h2 id="confirmed">Booking {booking.status.replaceAll("_", " ")}</h2>
-                <p className="muted">This booking isn&apos;t confirmed yet. If you just paid, give it a few seconds and refresh — we confirm from Paystack directly.</p>
+                <p className="muted">This booking isn&apos;t confirmed yet. If you just paid, give it a few seconds and refresh, we confirm from Paystack directly.</p>
               </>
             )}
             <dl style={{ display: "grid", gap: ".6rem", margin: "1.4rem 0" }}>

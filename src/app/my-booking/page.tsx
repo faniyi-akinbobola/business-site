@@ -64,7 +64,7 @@ export default function MyBookingPage() {
               <h2 className="serif" style={{ color: "var(--noir)" }}>{booking.items.map((i) => i.name).join(" + ")}</h2>
               <p>{new Date(booking.startsAt).toLocaleString("en-NG", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</p>
               <p className="muted">Reference {booking.reference} · Deposit {formatNaira(booking.depositDueKobo)} · Balance on the day {formatNaira(booking.balanceKobo)}</p>
-              <p className="muted">Free cancellation or one free reschedule up to 48 hours before your appointment (sample policy — to confirm). To reschedule, contact the studio.</p>
+              <p className="muted">Free cancellation or one free reschedule up to 48 hours before your appointment (sample policy, to confirm). To reschedule, contact the studio.</p>
               {notice && <div className="alert alert-ok" role="status">{notice}</div>}
               {booking.status !== "cancelled" && booking.status !== "expired" && (
                 <button type="button" className="btn btn-ghost" style={{ marginRight: ".6rem" }}
@@ -75,7 +75,7 @@ export default function MyBookingPage() {
                       body: JSON.stringify({ action: "cancel", manageToken }),
                     });
                     if (r.ok) { setBooking({ ...booking, status: "cancelled" }); setNotice("Booking cancelled. A confirmation has been sent to you."); }
-                    else setNotice("We couldn't cancel online — please contact the studio and quote your reference.");
+                    else setNotice("We couldn't cancel online, please contact the studio and quote your reference.");
                   }}>
                   Cancel this booking
                 </button>

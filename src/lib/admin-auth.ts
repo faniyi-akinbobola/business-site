@@ -5,7 +5,7 @@ import { createAnonClient, createServiceClient } from "@/lib/supabase";
  * Server-side admin authorization, enforced on every admin API request.
  * Hiding the /admin URL is not the security mechanism:
  * - Live: Supabase Auth access token (Bearer) + profiles.role owner/staff.
- * - Demo (non-production, DEMO_MODE=true only): the visitor must first go
+ * - Demo (development only, auto-enabled unless DEMO_MODE=false): the visitor must first go
  *   through /admin/login, which sets the demo_admin cookie. Direct API
  *   access without it is rejected, so /admin always routes via login.
  * - Production without Supabase: setup-required, always rejected.

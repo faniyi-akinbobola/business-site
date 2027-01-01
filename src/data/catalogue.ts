@@ -37,13 +37,13 @@ export const CATEGORIES: Record<
     name: "Hair",
     headline: "Hair, considered.",
     intro:
-      "Braids, silk presses and styling finished with intention — priced and timed upfront, so you know exactly what your appointment holds.",
+      "Braids, silk presses and styling finished with intention, priced and timed upfront, so you know exactly what your appointment holds.",
   },
   makeup: {
     name: "Makeup",
     headline: "Makeup, composed.",
     intro:
-      "Soft glam to full bridal — skin-first makeup that photographs beautifully and still looks like you in person.",
+      "Soft glam to full bridal, skin-first makeup that photographs beautifully and still looks like you in person.",
   },
 };
 
@@ -63,7 +63,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
   {
     slug: "sample-silk-press", category: "hair", name: "Silk Press",
     tagline: "Glass shine, movement intact",
-    description: "A smoothing silk press that keeps your hair's health first — cleanse, deep condition, blow-out and a feather-light press.",
+    description: "A smoothing silk press that keeps your hair's health first, cleanse, deep condition, blow-out and a feather-light press.",
     includes: ["Cleanse & deep condition", "Blow-out", "Press & wrap finish"],
     priceKobo: 2_500_000, durationMinutes: 120, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30,
@@ -81,7 +81,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
   {
     slug: "sample-natural-styling", category: "hair", name: "Natural Hair Styling",
     tagline: "Twist-outs, updos & occasion styles",
-    description: "Styling for natural hair — defined twist-outs, elegant updos and occasion looks tailored to your texture.",
+    description: "Styling for natural hair, defined twist-outs, elegant updos and occasion looks tailored to your texture.",
     includes: ["Texture consultation", "Moisture prep", "Style & set"],
     priceKobo: 2_000_000, durationMinutes: 105, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30, addOns: [],
@@ -115,7 +115,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
   {
     slug: "sample-photoshoot-makeup", category: "makeup", name: "Photoshoot Makeup",
     tagline: "Made for the lens",
-    description: "Makeup calibrated for studio light and camera — balanced tones, controlled shine and detail that reads on screen.",
+    description: "Makeup calibrated for studio light and camera, balanced tones, controlled shine and detail that reads on screen.",
     includes: ["Lighting-aware finish", "Lashes included", "On-set touch-up tips"],
     priceKobo: 3_500_000, durationMinutes: 90, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30, addOns: [],
@@ -126,9 +126,9 @@ export const BUSINESS = {
   name: "Tiffe Beauty Studio",
   owner: "Tiffe",
   tagline: "Hair & Makeup, composed.",
-  // Sample hours — confirm with Tiffe.
+  // Sample hours, confirm with Tiffe.
   hours: { open: "09:00", close: "18:00", closedDays: [0] as number[], label: "Monday – Saturday, 9am – 6pm (sample hours)" },
   locationLabel: "Studio location to be confirmed",
   depositPercent: 30,
-  cancellation: "Free cancellation or one free reschedule up to 48 hours before your appointment. Inside 48 hours, the deposit is forfeited. (Sample policy — to confirm.)",
+  cancellation: "Free cancellation or one free reschedule up to 48 hours before your appointment. If you cancel or reschedule within 48 hours of your appointment, the deposit is kept by the studio and is not refunded. (Sample policy, to be confirmed by Tiffe.)",
 };

@@ -5,9 +5,10 @@
  * payment and admin paths use Postgres RPCs + Supabase Auth roles.
  *
  * Demo mode: in-memory adapter with sample data and simulated Paystack.
- * It is available ONLY when explicitly enabled (DEMO_MODE=true) AND the
- * app is not running a production build. Demo/sample data can therefore
- * never be served in production, even if Supabase env vars are missing.
+ * It auto-enables in development (NODE_ENV=development) unless
+ * DEMO_MODE=false, so local booking works without extra setup. It can
+ * never run in a production build, so demo/sample data can never be
+ * served in production, even if Supabase env vars are missing.
  *
  * Setup-required: production build without Supabase configuration. APIs
  * refuse to serve sample/demo data (see middleware); /admin/login explains
@@ -20,7 +21,8 @@ export function isSupabaseConfigured(env: NodeJS.ProcessEnv = process.env): bool
 export function isDemoMode(env: NodeJS.ProcessEnv = process.env): boolean {
   if (isSupabaseConfigured(env)) return false;
   if (env.NODE_ENV === "production") return false;
-  return env.DEMO_MODE === "true";
+  if (env.DEMO_MODE === "false") return false;
+  return env.NODE_ENV === "development" || env.DEMO_MODE === "true";
 }
 
 export function isSetupRequired(env: NodeJS.ProcessEnv = process.env): boolean {

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 /**
  * Processes claimed payment_events. Business operations are idempotent
  * (confirm_booking_payment no-ops on reprocessing), so an event processed
- * more than once — e.g. after a lease expiry — cannot double-apply.
+ * more than once, e.g. after a lease expiry, cannot double-apply.
  * Completion is conditional on the claim token and an unexpired lease.
  */
 export async function processPaymentEvents(supabase: SupabaseClient, workerId: string) {

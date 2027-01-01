@@ -238,7 +238,7 @@ Tiffe/staff reach the dashboard directly at `/admin` / `/admin/login`
 Live mode is Supabase Auth email/password with owner/staff role verified
 server-side on every admin page/API/action, RLS maintained, and **no public
 admin registration** — owner/staff accounts are provisioned or invited via
-Supabase only. Demo mode requires explicit `DEMO_MODE=true` on a
+Supabase only. Demo mode auto-enables in development (unless `DEMO_MODE=false`) on a
 non-production build and is entered only through `/admin/login` (demo cookie
 gate); production builds never serve demo/sample data — without Supabase
 configuration, APIs return `503 setup_required` and `/admin/login` shows a

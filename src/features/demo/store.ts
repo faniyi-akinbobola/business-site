@@ -1,10 +1,10 @@
 /**
  * DEMO ADAPTER (Phase 2, until Supabase/Paystack are configured).
  * In-memory persistence + simulated Paystack behind the same API routes.
- * It implements the Phase 1 domain rules — hold limits per normalized
+ * It implements the Phase 1 domain rules, hold limits per normalized
  * email AND phone, hold expiry, overlap prevention on buffer-inclusive
  * reserved ranges, combined Hair+Makeup pricing/duration, single deposit
- * allocation, duplicate-payment refund queueing, notification outbox —
+ * allocation, duplicate-payment refund queueing, notification outbox , 
  * reusing shared pricing/normalization code. It is NOT a second booking
  * implementation for production: when Supabase env vars are set, the API
  * routes use the Postgres RPCs instead and this store is unused.

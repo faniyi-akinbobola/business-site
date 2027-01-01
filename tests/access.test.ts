@@ -7,8 +7,8 @@ import { hasDemoAdminCookie, isAdminRole } from "@/lib/admin-auth";
 const env = (over: Record<string, string>) => over as NodeJS.ProcessEnv;
 
 describe("demo / production guard", () => {
-  it("demo requires explicit DEMO_MODE=true outside production", () => {
-    expect(isDemoMode(env({ NODE_ENV: "development" }))).toBe(false);
+  it("demo auto-enables in development unless DEMO_MODE=false", () => {
+    expect(isDemoMode(env({ NODE_ENV: "development" }))).toBe(true);
     expect(isDemoMode(env({ NODE_ENV: "development", DEMO_MODE: "true" }))).toBe(true);
     expect(isDemoMode(env({ NODE_ENV: "development", DEMO_MODE: "false" }))).toBe(false);
   });

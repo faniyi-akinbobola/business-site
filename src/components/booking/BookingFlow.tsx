@@ -7,6 +7,7 @@ import { formatNaira, priceBooking } from "@/features/booking/pricing";
 import { validateCustomerIdentifiers } from "@/features/booking/holds";
 import { durationLabel } from "@/components/ServiceCard";
 import { bookingWindowDays, buildBookingDays } from "@/features/booking/window";
+import { initialVisibleCategories, otherCategory } from "@/features/booking/category";
 
 type Step = "services" | "time" | "details" | "payment";
 const STEPS: { id: Step; label: string }[] = [
@@ -34,7 +35,7 @@ const ERROR_COPY: Record<string, string> = {
   invalid_phone: "Please enter a valid Nigerian phone number (e.g. 0803 123 4567).",
   starts_at_in_past: "That time has passed. Please choose another slot.",
   outside_booking_window: "That date is beyond the booking window. Please choose an earlier date.",
-  rate_limited: "Too many requests — please wait a moment and try again.",
+  rate_limited: "Too many requests, please wait a moment and try again.",
 };
 const errCopy = (code: string) => ERROR_COPY[code] ?? "Something went wrong. Please try again.";
 
@@ -63,6 +64,9 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
   const [payState, setPayState] = useState<"idle" | "initializing" | "awaiting" | "pending" | "failed" | "expired" | "error">("idle");
   const [error, setError] = useState("");
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const [visibleCats, setVisibleCats] = useState<CategorySlug[]>(() => initialVisibleCategories(preselectCategory));
+  const [showPickHint, setShowPickHint] = useState(false);
+  const [slotsError, setSlotsError] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -70,6 +74,12 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
       setCatalogue(j.services ?? []); setMode(j.mode ?? "");
     }).catch(() => setLoadError("We couldn't load the service menu. Please refresh."));
   }, []);
+
+  useEffect(() => {
+    if (!preselectService || preselectCategory || catalogue.length === 0) return;
+    const svc = catalogue.find((s) => s.slug === preselectService);
+    if (svc) setVisibleCats(initialVisibleCategories(undefined, svc.category));
+  }, [catalogue, preselectService, preselectCategory]);
 
   const chosen = useMemo(() => catalogue.filter((s) => s.slug in selected), [catalogue, selected]);
   const totals = useMemo(() => priceBooking(chosen.map((s) => ({
@@ -91,12 +101,13 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
     : "";
 
   const loadSlots = useCallback(async (d: string) => {
-    setDate(d); setSlot(""); setSlots(null); setSlotsLoading(true); setError("");
+    setDate(d); setSlot(""); setSlots(null); setSlotsLoading(true); setSlotsError(false);
     try {
       const r = await fetch(`/api/availability?date=${d}&durationMinutes=${totals.durationMinutes}`);
+      if (!r.ok) throw new Error("availability_failed");
       const j = await r.json();
       setSlots(j.slots ?? []);
-    } catch { setError("We couldn't load availability. Please try again."); setSlots([]); }
+    } catch { setSlotsError(true); setSlots(null); }
     setSlotsLoading(false);
   }, [totals.durationMinutes]);
 
@@ -225,9 +236,11 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         {step === "services" && (
           <section className="panel" aria-labelledby="step-services">
             <h2 id="step-services">Choose your services</h2>
-            <p className="muted">Hair, Makeup, or both together — one appointment, one deposit. Sample menu &amp; prices.</p>
+            <p className="muted">{visibleCats.length === 1
+              ? `Showing ${CATEGORIES[visibleCats[0]].name} services. You can add ${CATEGORIES[otherCategory(visibleCats[0])].name} too, in the same appointment with one deposit.`
+              : "Hair, Makeup, or both together, one appointment, one deposit."} Sample menu &amp; prices.</p>
             {catalogue.length === 0 && !loadError && <div className="spinner" role="status" aria-label="Loading services" />}
-            {(["hair", "makeup"] as CategorySlug[]).map((cat) => (
+            {visibleCats.map((cat) => (
               <div key={cat} style={{ marginTop: "1.6rem" }}>
                 <h3 className="serif" style={{ color: "var(--noir)", fontSize: "1.4rem" }}>{CATEGORIES[cat].name}</h3>
                 <div className="pick-list">
@@ -267,12 +280,28 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
                 </div>
               </div>
             ))}
+            {visibleCats.length === 1 && (
+              <div className="add-category">
+                <button type="button" className="btn btn-ghost"
+                  onClick={() => setVisibleCats(["hair", "makeup"])}>
+                  + Add {CATEGORIES[otherCategory(visibleCats[0])].name} too
+                </button>
+                <span className="muted">Combine both in one visit, one deposit.</span>
+              </div>
+            )}
             <div className="flow-actions">
-              <button type="button" className="btn btn-primary" disabled={chosen.length === 0}
-                onClick={() => { setStep("time"); const first = days.find((d) => !d.closed); if (first && !date) void loadSlots(first.date); }}>
+              <button type="button" className={`btn btn-primary${chosen.length === 0 ? " btn-disabled" : ""}`}
+                aria-disabled={chosen.length === 0}
+                aria-describedby={showPickHint && chosen.length === 0 ? "pick-hint" : undefined}
+                onClick={() => {
+                  if (chosen.length === 0) { setShowPickHint(true); return; }
+                  setStep("time"); const first = days.find((d) => !d.closed); if (first && !date) void loadSlots(first.date);
+                }}>
                 Continue to date &amp; time
               </button>
-              {chosen.length === 0 && <span className="muted">Select at least one service.</span>}
+              {showPickHint && chosen.length === 0 && (
+                <span id="pick-hint" className="pick-hint" role="status">Pick a service above to continue.</span>
+              )}
             </div>
           </section>
         )}
@@ -300,7 +329,13 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
               ))}
             </div>
             {slotsLoading && <div className="spinner" role="status" aria-label="Loading availability" />}
-            {slots !== null && !slotsLoading && slots.length === 0 && (
+            {slotsError && !slotsLoading && (
+              <div className="alert alert-error" role="alert">
+                We could not load availability just now.{" "}
+                <button type="button" className="small-btn" onClick={() => date && void loadSlots(date)}>Retry</button>
+              </div>
+            )}
+            {slots !== null && !slotsLoading && !slotsError && slots.length === 0 && (
               <div className="alert alert-info" role="status">No slots left that day for a {durationLabel(totals.durationMinutes)} appointment. Try another date.</div>
             )}
             {slots && slots.length > 0 && (
@@ -324,7 +359,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         {step === "details" && (
           <section className="panel" aria-labelledby="step-details">
             <h2 id="step-details">Your details</h2>
-            <p className="muted">No account needed — book as a guest. Confirmation, reminders and a secure
+            <p className="muted">No account needed, book as a guest. Confirmation, reminders and a secure
               booking-lookup link go to this email and phone. {slot && <>Appointment: <strong>{dateTimeLabel(slot)}</strong>.</>}</p>
             <form onSubmit={(e) => { e.preventDefault(); void createHoldAndPay(); }} noValidate>
               <div className="field">
@@ -343,7 +378,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
                 <label htmlFor="phone">Phone (WhatsApp)</label>
                 <input id="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="0803 123 4567" value={details.phone}
                   onChange={(e) => setDetails({ ...details, phone: e.target.value })} />
-                <span className="hint">Nigerian number — used to verify your booking later.</span>
+                <span className="hint">Nigerian number, used to verify your booking later.</span>
                 {fieldErrors.phone && <span className="error" role="alert">{fieldErrors.phone}</span>}
               </div>
               <div className="field">
@@ -383,7 +418,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
               <div className="demo-checkout">
                 <p className="eyebrow">Demo Paystack checkout</p>
                 <h3 className="serif" style={{ margin: ".3rem 0" }}>Pay {formatNaira(booking.depositDueKobo)} deposit</h3>
-                <p className="muted">Simulated checkout — no real payment. In live mode this is Paystack (card, bank transfer or USSD) and confirmation arrives by verified webhook.</p>
+                <p className="muted">Simulated checkout, no real payment. In live mode this is Paystack (card, bank transfer or USSD) and confirmation arrives by verified webhook.</p>
                 <div className="flow-actions">
                   <button type="button" className="btn btn-primary" onClick={() => void demoOutcome("success")}>Pay deposit</button>
                   <button type="button" className="btn btn-ghost" onClick={() => void demoOutcome("pending")}>Simulate pending</button>
@@ -396,7 +431,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
               <div role="status">
                 <div className="spinner" aria-hidden="true" />
                 <p style={{ textAlign: "center" }}><strong>Confirming your payment…</strong><br />
-                <span className="muted">We confirm from Paystack directly, not from your browser. This can take a few seconds — please don&apos;t pay again.</span></p>
+                <span className="muted">We confirm from Paystack directly, not from your browser. This can take a few seconds, please don&apos;t pay again.</span></p>
                 {mode === "demo" && (
                   <div className="flow-actions" style={{ justifyContent: "center" }}>
                     <button type="button" className="btn btn-primary" onClick={() => void demoOutcome("success")}>Demo: payment succeeds</button>
@@ -418,7 +453,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
 
             {payState === "expired" && (
               <div role="alert">
-                <div className="alert alert-error">Your hold expired, so the slot has been released. If a payment did go through late, we&apos;ll offer alternative slots or refund you automatically — check your email.</div>
+                <div className="alert alert-error">Your hold expired, so the slot has been released. If a payment did go through late, we&apos;ll offer alternative slots or refund you automatically, check your email.</div>
                 <div className="flow-actions">
                   <button type="button" className="btn btn-primary" onClick={restart}>Pick a new time</button>
                   <Link href="/my-booking" className="btn btn-ghost">Check my booking</Link>
@@ -459,7 +494,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
           Free cancellation / one free reschedule up to 48 hours before. Sample prices.
         </p>
         {preselectCategory && chosen.length === 0 && (
-          <p className="muted" style={{ fontSize: ".85rem" }}>Browsing {CATEGORIES[preselectCategory as CategorySlug]?.name ?? ""} — pick a service to begin.</p>
+          <p className="muted" style={{ fontSize: ".85rem" }}>Browsing {CATEGORIES[preselectCategory as CategorySlug]?.name ?? ""}, pick a service to begin.</p>
         )}
       </aside>
     </div>
