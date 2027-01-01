@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import AdminShell, { AdminIcons } from "@/components/admin/AdminShell";
 import { formatNaira } from "@/features/booking/pricing";
 import { pageNumbers, paginate } from "@/features/admin/pagination";
+import { filterServicesByCategory, serviceCategoryTabs, type ServiceCategoryTab } from "@/features/admin/service-input";
 
 interface AdminBooking {
   reference: string; status: string; startsAt?: string; starts_at?: string;
@@ -18,6 +19,8 @@ interface AdminService {
   priceKobo?: number; price_kobo?: number; durationMinutes?: number; duration_minutes?: number;
   depositType?: string; deposit_type?: string; depositValue?: number; deposit_value?: number;
   isActive?: boolean; is_active?: boolean;
+  imageUrl?: string | null; image_url?: string | null;
+  preparationInstructions?: string; preparation_instructions?: string | null;
 }
 interface AdminState {
   mode: string; bookings: AdminBooking[]; services: AdminService[];
@@ -55,21 +58,172 @@ function Pagination({ page, pageCount, from, to, total, label, onPage }: {
   );
 }
 
+
+interface ServiceFormState {
+  name: string; category: string; description: string; duration: string; price: string;
+  depositType: string; depositValue: string; isActive: boolean;
+  imageUrl: string; preparationInstructions: string;
+}
+const emptyServiceForm = (category = "hair"): ServiceFormState => ({
+  name: "", category, description: "", duration: "90", price: "",
+  depositType: "percentage", depositValue: "30", isActive: true,
+  imageUrl: "", preparationInstructions: "",
+});
+function formFromService(s: AdminService): ServiceFormState {
+  const depType = s.depositType ?? s.deposit_type ?? "percentage";
+  const depValue = s.depositValue ?? s.deposit_value ?? 30;
+  return {
+    name: s.name, category: s.category || "hair", description: s.description ?? "",
+    duration: String(s.durationMinutes ?? s.duration_minutes ?? 90),
+    price: String((s.priceKobo ?? s.price_kobo ?? 0) / 100),
+    depositType: depType,
+    depositValue: depType === "fixed" ? String(depValue / 100) : String(depValue),
+    isActive: serviceActive(s),
+    imageUrl: s.imageUrl ?? s.image_url ?? "",
+    preparationInstructions: s.preparationInstructions ?? s.preparation_instructions ?? "",
+  };
+}
+function validateServiceForm(f: ServiceFormState): Record<string, string> {
+  const errors: Record<string, string> = {};
+  const price = Number(f.price), duration = Number(f.duration), deposit = Number(f.depositValue);
+  if (f.name.trim().length < 2) errors.name = "Give the service a name.";
+  if (!Number.isFinite(price) || price <= 0) errors.price = "Enter a price above zero.";
+  if (!Number.isInteger(duration) || duration < 15 || duration > 720) errors.duration = "Between 15 minutes and 12 hours.";
+  if (f.depositType === "percentage" && (!Number.isFinite(deposit) || deposit < 1 || deposit > 100)) errors.depositValue = "Between 1 and 100 percent.";
+  if (f.depositType === "fixed" && (!Number.isFinite(deposit) || deposit <= 0 || deposit > price)) errors.depositValue = "Above zero and no more than the price.";
+  if (f.imageUrl.trim()) { try { new URL(f.imageUrl.trim()); } catch { errors.imageUrl = "Enter a valid image URL, or leave blank."; } }
+  if (f.description.length > 600) errors.description = "Keep the description under 600 characters.";
+  if (f.preparationInstructions.length > 1000) errors.preparationInstructions = "Keep preparation instructions under 1000 characters.";
+  return errors;
+}
+function servicePayload(f: ServiceFormState) {
+  return {
+    name: f.name.trim(), category: f.category, description: f.description.trim(),
+    durationMinutes: Number(f.duration), priceKobo: Math.round(Number(f.price) * 100),
+    depositType: f.depositType,
+    depositValue: f.depositType === "fixed" ? Math.round(Number(f.depositValue) * 100) : Number(f.depositValue),
+    isActive: f.isActive, imageUrl: f.imageUrl.trim(),
+    preparationInstructions: f.preparationInstructions.trim(),
+  };
+}
+
+/** Organised Add / Edit service drawer: Basics, Pricing & deposit, Details. */
+function ServiceDrawer({ title, submitLabel, initial, onClose, onSubmit }: {
+  title: string; submitLabel: string; initial: ServiceFormState;
+  onClose: () => void; onSubmit: (f: ServiceFormState) => Promise<boolean>;
+}) {
+  const [form, setForm] = useState(initial);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const set = (patch: Partial<ServiceFormState>) => setForm({ ...form, ...patch });
+  const price = Number(form.price) || 0;
+  const depositPreview = form.depositType === "fixed"
+    ? Number(form.depositValue) || 0
+    : Math.round(price * (Number(form.depositValue) || 0)) / 100;
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const errs = validateServiceForm(form);
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+    setSaving(true);
+    const ok = await onSubmit(form);
+    setSaving(false);
+    if (ok) onClose();
+  }
+  const fieldError = (key: string) => errors[key] ? <span className="error" role="alert">{errors[key]}</span> : null;
+  return (
+    <div className="drawer-backdrop" onClick={onClose}>
+      <aside className="service-drawer" role="dialog" aria-modal="true" aria-label={title}
+        onClick={(e) => e.stopPropagation()}>
+        <div className="drawer-head">
+          <h3>{title}</h3>
+          <button type="button" className="drawer-close" aria-label="Close" onClick={onClose}>×</button>
+        </div>
+        <form onSubmit={submit} noValidate>
+          <fieldset className="form-section">
+            <legend>Basics</legend>
+            <div className="field"><label htmlFor="svc-name">Service name</label>
+              <input id="svc-name" value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Boho Knotless Braids" />
+              {fieldError("name")}</div>
+            <div className="form-grid">
+              <div className="field"><label htmlFor="svc-category">Category</label>
+                <select id="svc-category" value={form.category} onChange={(e) => set({ category: e.target.value })}>
+                  <option value="hair">Hair</option><option value="makeup">Makeup</option>
+                </select></div>
+              <div className="field"><label htmlFor="svc-duration">Duration (minutes)</label>
+                <input id="svc-duration" type="number" min="15" max="720" step="15" value={form.duration} onChange={(e) => set({ duration: e.target.value })} />
+                <span className="hint">Chair time, not including cleanup buffer.</span>{fieldError("duration")}</div>
+            </div>
+            <div className="field"><label htmlFor="svc-desc">Description</label>
+              <textarea id="svc-desc" rows={3} value={form.description} onChange={(e) => set({ description: e.target.value })}
+                placeholder="What it is and what is included, in the words customers will read." />
+              {fieldError("description")}</div>
+          </fieldset>
+
+          <fieldset className="form-section">
+            <legend>Pricing &amp; deposit</legend>
+            <div className="form-grid">
+              <div className="field"><label htmlFor="svc-price">Price (₦)</label>
+                <input id="svc-price" type="number" min="1" value={form.price} onChange={(e) => set({ price: e.target.value })} placeholder="45000" />
+                {fieldError("price")}</div>
+              <div className="field"><label htmlFor="svc-deposit-type">Deposit type</label>
+                <select id="svc-deposit-type" value={form.depositType}
+                  onChange={(e) => set({ depositType: e.target.value, depositValue: e.target.value === "percentage" ? "30" : "" })}>
+                  <option value="percentage">Percentage of price</option><option value="fixed">Fixed amount (₦)</option>
+                </select></div>
+              <div className="field"><label htmlFor="svc-deposit">{form.depositType === "percentage" ? "Deposit (%)" : "Deposit (₦)"}</label>
+                <input id="svc-deposit" type="number" min="1" value={form.depositValue} onChange={(e) => set({ depositValue: e.target.value })} />
+                {price > 0 && depositPreview > 0 && <span className="hint">Customers pay {formatNaira(Math.round(depositPreview * 100))} to book, balance on the day.</span>}
+                {fieldError("depositValue")}</div>
+            </div>
+          </fieldset>
+
+          <fieldset className="form-section">
+            <legend>Details</legend>
+            <div className="field"><label htmlFor="svc-image">Image URL <span className="muted">(optional)</span></label>
+              <input id="svc-image" type="url" value={form.imageUrl} onChange={(e) => set({ imageUrl: e.target.value })}
+                placeholder="https://… link to a photo of Tiffe's own work" />
+              <span className="hint">Only Tiffe&apos;s real work. Leave blank and the site shows a labelled placeholder, never stock.</span>
+              {fieldError("imageUrl")}
+              {form.imageUrl.trim() && !errors.imageUrl
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img className="image-preview" src={form.imageUrl.trim()} alt="Service image preview" />
+                : <span className="image-placeholder">No image yet, placeholder shown</span>}
+            </div>
+            <div className="field"><label htmlFor="svc-prep">Preparation instructions</label>
+              <textarea id="svc-prep" rows={3} value={form.preparationInstructions}
+                onChange={(e) => set({ preparationInstructions: e.target.value })}
+                placeholder="e.g. Please arrive with hair washed, detangled and blow-dried, with no oils." />
+              <span className="hint">Shown on the service page and the booking confirmation.</span>
+              {fieldError("preparationInstructions")}</div>
+            <label className="toggle-field">
+              <input type="checkbox" checked={form.isActive} onChange={(e) => set({ isActive: e.target.checked })} />
+              <span><strong>Active</strong><br /><span className="muted">Visible on the website and bookable. Inactive services stay here for later.</span></span>
+            </label>
+          </fieldset>
+
+          <div className="drawer-actions">
+            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : submitLabel}</button>
+            <button type="button" className="btn btn-ghost drawer-cancel" onClick={onClose}>Cancel</button>
+          </div>
+        </form>
+      </aside>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const router = useRouter();
   const [state, setState] = useState<AdminState | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [prices, setPrices] = useState<Record<string, string>>({});
   const [reschedule, setReschedule] = useState<Record<string, string>>({});
   const [blockDate, setBlockDate] = useState("");
-  const [showAdd, setShowAdd] = useState(false);
-  const [form, setForm] = useState({ name: "", category: "hair", description: "", duration: "90", price: "", depositType: "percentage", depositValue: "30", isActive: true });
-  const [formError, setFormError] = useState("");
+  const [drawer, setDrawer] = useState<null | { mode: "add" } | { mode: "edit"; service: AdminService }>(null);
   const [bookingPage, setBookingPage] = useState(1);
   const [bookingStatus, setBookingStatus] = useState("all");
   const [servicePage, setServicePage] = useState(1);
-  const [serviceCategory, setServiceCategory] = useState("all");
+  const [serviceCategory, setServiceCategory] = useState<ServiceCategoryTab>("all");
 
   const headers = useCallback((): Record<string, string> => {
     const token = sessionStorage.getItem("adminAccessToken");
@@ -97,29 +251,6 @@ export default function AdminPage() {
     return true;
   }
 
-  async function addService(e: React.FormEvent) {
-    e.preventDefault(); setFormError("");
-    const priceNaira = Number(form.price);
-    const duration = Number(form.duration);
-    const depositValue = form.depositType === "fixed" ? Math.round(Number(form.depositValue) * 100) : Number(form.depositValue);
-    if (form.name.trim().length < 2) return setFormError("Give the service a name.");
-    if (!Number.isFinite(priceNaira) || priceNaira <= 0) return setFormError("Enter a price above zero.");
-    if (!Number.isInteger(duration) || duration < 15 || duration > 720) return setFormError("Duration must be between 15 minutes and 12 hours.");
-    if (form.depositType === "percentage" && (depositValue < 1 || depositValue > 100)) return setFormError("Deposit percentage must be between 1 and 100.");
-    if (form.depositType === "fixed" && (depositValue <= 0 || depositValue > priceNaira * 100)) return setFormError("Fixed deposit must be above zero and no more than the price.");
-    const ok = await act({
-      action: "create_service",
-      service: {
-        name: form.name.trim(), category: form.category, description: form.description.trim(),
-        durationMinutes: duration, priceKobo: Math.round(priceNaira * 100),
-        depositType: form.depositType, depositValue, isActive: form.isActive,
-      },
-    }, `${form.name.trim()} added to the ${form.category === "hair" ? "Hair" : "Makeup"} menu${form.isActive ? " and live for booking" : " as inactive"}.`);
-    if (ok) {
-      setForm({ name: "", category: form.category, description: "", duration: "90", price: "", depositType: "percentage", depositValue: "30", isActive: true });
-      setShowAdd(false);
-    }
-  }
 
   const demo = state?.mode === "demo";
   const bookings = state?.bookings ?? [];
@@ -133,7 +264,8 @@ export default function AdminPage() {
   const filteredBookings = bookingStatus === "all" ? bookings : bookings.filter((b) => b.status === bookingStatus);
   const bookingList = paginate(filteredBookings, bookingPage);
   const allServices = state?.services ?? [];
-  const filteredServices = serviceCategory === "all" ? allServices : allServices.filter((s) => (s.category ?? "") === serviceCategory);
+  const filteredServices = filterServicesByCategory(allServices, serviceCategory);
+  const serviceTabs = serviceCategoryTabs(allServices);
   const serviceList = paginate(filteredServices, servicePage);
 
   return (
@@ -233,76 +365,53 @@ export default function AdminPage() {
           <section id="services" className="panel admin-section" aria-labelledby="admin-services">
             <div className="panel-head">
               <h2 id="admin-services">Services &amp; pricing {demo && <span className="chip">sample menu</span>}</h2>
-              <span className="panel-head-actions">
-                <label className="filter-field">Category
-                  <select value={serviceCategory} onChange={(e) => { setServiceCategory(e.target.value); setServicePage(1); }}>
-                    <option value="all">All services</option>
-                    <option value="hair">Hair</option>
-                    <option value="makeup">Makeup</option>
-                  </select>
-                </label>
-                <button type="button" className="btn btn-primary admin-add-btn" aria-expanded={showAdd}
-                  onClick={() => setShowAdd(!showAdd)}>{showAdd ? "Close form" : "+ Add new service"}</button>
-              </span>
+              <button type="button" className="btn btn-primary admin-add-btn"
+                onClick={() => setDrawer({ mode: "add" })}>+ Add new service</button>
             </div>
-            {showAdd && (
-              <form className="add-service-form" onSubmit={addService} noValidate>
-                <h3>New service</h3>
-                <div className="form-grid">
-                  <div className="field"><label htmlFor="svc-name">Service name</label>
-                    <input id="svc-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Boho Knotless Braids" required /></div>
-                  <div className="field"><label htmlFor="svc-category">Category</label>
-                    <select id="svc-category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                      <option value="hair">Hair</option><option value="makeup">Makeup</option>
-                    </select></div>
-                  <div className="field span-2"><label htmlFor="svc-desc">Description</label>
-                    <textarea id="svc-desc" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What it is, what is included, how to prepare." /></div>
-                  <div className="field"><label htmlFor="svc-duration">Duration (minutes)</label>
-                    <input id="svc-duration" type="number" min="15" max="720" step="15" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} required /></div>
-                  <div className="field"><label htmlFor="svc-price">Price (₦)</label>
-                    <input id="svc-price" type="number" min="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="45000" required /></div>
-                  <div className="field"><label htmlFor="svc-deposit-type">Deposit type</label>
-                    <select id="svc-deposit-type" value={form.depositType} onChange={(e) => setForm({ ...form, depositType: e.target.value, depositValue: e.target.value === "percentage" ? "30" : "" })}>
-                      <option value="percentage">Percentage of price</option><option value="fixed">Fixed amount (₦)</option>
-                    </select></div>
-                  <div className="field"><label htmlFor="svc-deposit">{form.depositType === "percentage" ? "Deposit (%)" : "Deposit (₦)"}</label>
-                    <input id="svc-deposit" type="number" min="1" value={form.depositValue} onChange={(e) => setForm({ ...form, depositValue: e.target.value })} required /></div>
-                  <label className="toggle-field">
-                    <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
-                    <span><strong>Active</strong><br /><span className="muted">Visible on the website and bookable straight away.</span></span>
-                  </label>
-                </div>
-                {formError && <div className="alert alert-error" role="alert">{formError}</div>}
-                <div className="flow-actions">
-                  <button type="submit" className="btn btn-primary">Add service</button>
-                  <button type="button" className="btn btn-ghost" style={{ color: "var(--ink)" }} onClick={() => setShowAdd(false)}>Cancel</button>
-                </div>
-              </form>
-            )}
-            <div className="table-scroll"><table className="admin-table">
-              <thead><tr><th>Service</th><th>Category</th><th>Duration</th><th>Deposit</th><th>Price (₦)</th><th>Status</th><th></th></tr></thead>
+            <div className="category-tabs" role="tablist" aria-label="Filter services by category">
+              {serviceTabs.map((t) => (
+                <button key={t.key} type="button" role="tab" aria-selected={serviceCategory === t.key}
+                  className={`category-tab${serviceCategory === t.key ? " is-active" : ""}`}
+                  onClick={() => { setServiceCategory(t.key); setServicePage(1); }}>
+                  {t.label} <span className="tab-count">{t.count}</span>
+                </button>
+              ))}
+            </div>
+            {filteredServices.length === 0 ? (
+              <p className="empty-note">{AdminIcons.services}<span>No services here yet. Add your first {serviceCategory === "all" ? "" : `${serviceCategory} `}service and it can be live for booking straight away.</span></p>
+            ) : (
+            <div className="table-scroll"><table className="admin-table services-table">
+              <colgroup><col className="col-service" /><col className="col-duration" /><col className="col-price" /><col className="col-deposit" /><col className="col-status" /><col className="col-actions" /></colgroup>
+              <thead><tr><th>Service</th><th>Duration</th><th>Price</th><th>Deposit</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {serviceList.items.map((s) => {
                   const price = s.priceKobo ?? s.price_kobo ?? 0;
                   const active = serviceActive(s);
                   const depType = s.depositType ?? s.deposit_type ?? "percentage";
                   const depValue = s.depositValue ?? s.deposit_value ?? 30;
+                  const image = s.imageUrl ?? s.image_url;
                   return (
                     <tr key={s.slug} className={active ? "" : "row-inactive"}>
-                      <td data-label="Service"><strong>{s.name}</strong>{s.description && <><br /><span className="muted">{s.description}</span></>}</td>
-                      <td data-label="Category" style={{ textTransform: "capitalize" }}>{s.category ?? ""}</td>
-                      <td data-label="Duration">{s.durationMinutes ?? s.duration_minutes} min</td>
-                      <td data-label="Deposit">{depType === "fixed" ? formatNaira(depValue) : `${depValue}%`}</td>
-                      <td data-label="Price (₦)"><input type="number" min="1" aria-label={`Price for ${s.name}`}
-                        value={prices[s.slug] ?? String(price / 100)}
-                        onChange={(e) => setPrices({ ...prices, [s.slug]: e.target.value })}
-                        className="admin-input price-input" /></td>
+                      <td data-label="Service">
+                        <span className="service-cell">
+                          {image
+                            // eslint-disable-next-line @next/next/no-img-element
+                            ? <img className="service-thumb" src={image} alt="" loading="lazy" />
+                            : <span className="service-thumb is-placeholder" aria-hidden="true">{(s.category ?? "s").slice(0, 1).toUpperCase()}</span>}
+                          <span className="service-cell-text">
+                            <strong>{s.name}</strong>
+                            <span className="service-category">{s.category}</span>
+                            {s.description && <span className="service-desc muted">{s.description}</span>}
+                          </span>
+                        </span>
+                      </td>
+                      <td data-label="Duration" className="cell-nowrap">{s.durationMinutes ?? s.duration_minutes} min</td>
+                      <td data-label="Price" className="cell-price">{formatNaira(price)}</td>
+                      <td data-label="Deposit" className="cell-nowrap">{depType === "fixed" ? formatNaira(depValue) : `${depValue}%`}</td>
                       <td data-label="Status"><span className={`status ${active ? "confirmed" : "expired"}`}>{active ? "active" : "inactive"}</span></td>
                       <td data-label="Actions" className="row-actions cell-actions">
-                        <button type="button" className="small-btn"
-                          onClick={() => void act({ action: "update_service_price", slug: s.slug, priceKobo: Math.round(Number(prices[s.slug] ?? price / 100) * 100) }, `Updated ${s.name} price.`)}>
-                          Save price</button>
-                        <button type="button" className="small-btn"
+                        <button type="button" className="quiet-btn is-edit" onClick={() => setDrawer({ mode: "edit", service: s })}>Edit</button>
+                        <button type="button" className="quiet-btn"
                           onClick={() => void act({ action: "set_service_active", slug: s.slug, isActive: !active }, `${s.name} ${active ? "deactivated and hidden from booking" : "reactivated and bookable again"}.`)}>
                           {active ? "Deactivate" : "Reactivate"}</button>
                       </td>
@@ -311,8 +420,9 @@ export default function AdminPage() {
                 })}
               </tbody>
             </table></div>
+            )}
             <Pagination {...serviceList} label="Services" onPage={setServicePage} />
-            <p className="muted" style={{ fontSize: ".88rem" }}>Price changes and deactivation apply to new bookings only, existing bookings keep their snapshot.</p>
+            <p className="muted" style={{ fontSize: ".88rem" }}>Edits and deactivation apply to new bookings only, existing bookings keep their snapshot.</p>
           </section>
 
           <section id="availability" className="panel admin-section" aria-labelledby="admin-availability">
@@ -348,6 +458,20 @@ export default function AdminPage() {
             {demo && <p className="muted" style={{ fontSize: ".88rem" }}>Demo mode: notifications are simulated and logged here. With RESEND_API_KEY set, they send as real email. <Link href="/">View the customer website</Link> to see what clients see.</p>}
           </section>
         </div>
+      )}
+      {drawer?.mode === "add" && (
+        <ServiceDrawer title="Add new service" submitLabel="Add service"
+          initial={emptyServiceForm(serviceCategory === "all" ? "hair" : serviceCategory)}
+          onClose={() => setDrawer(null)}
+          onSubmit={(f) => act({ action: "create_service", service: servicePayload(f) },
+            `${f.name.trim()} added to the ${f.category === "hair" ? "Hair" : "Makeup"} menu${f.isActive ? " and live for booking" : " as inactive"}.`)} />
+      )}
+      {drawer?.mode === "edit" && (
+        <ServiceDrawer title={`Edit ${drawer.service.name}`} submitLabel="Save changes"
+          initial={formFromService(drawer.service)}
+          onClose={() => setDrawer(null)}
+          onSubmit={(f) => act({ action: "update_service", slug: drawer.service.slug, service: servicePayload(f) },
+            `${f.name.trim()} updated. New bookings use the new details.`)} />
       )}
     </AdminShell>
   );

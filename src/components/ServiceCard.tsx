@@ -12,6 +12,10 @@ export default function ServiceCard({ service }: { service: Service }) {
   }]);
   return (
     <article className="service-card">
+      {service.imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="service-card-img" src={service.imageUrl} alt={`${service.name} by Tiffe`} loading="lazy" />
+      )}
       <div>
         <h3>{service.name}</h3>
         <span className="tagline">{service.tagline}</span>
@@ -20,6 +24,9 @@ export default function ServiceCard({ service }: { service: Service }) {
       <ul>{service.includes.map((i) => <li key={i}>{i}</li>)}</ul>
       {service.addOns.length > 0 && (
         <p className="muted">Add-ons: {service.addOns.map((a) => `${a.name} (+${formatNaira(a.priceKobo)})`).join(" · ")}</p>
+      )}
+      {service.preparationInstructions && (
+        <p className="service-prep"><strong>Before your appointment:</strong> {service.preparationInstructions}</p>
       )}
       <div className="service-meta">
         <span className="price">{formatNaira(service.priceKobo)}</span>

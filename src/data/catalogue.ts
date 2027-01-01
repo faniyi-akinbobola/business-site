@@ -27,6 +27,8 @@ export interface Service {
   depositType: "percentage" | "fixed";
   depositValue: number;
   isActive?: boolean;
+  imageUrl?: string | null;
+  preparationInstructions?: string;
   addOns: AddOn[];
 }
 
@@ -56,6 +58,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
     includes: ["Consultation on length & size", "Neat parting pattern", "Finishing mousse & shine"],
     priceKobo: 4_500_000, durationMinutes: 240, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30,
+    preparationInstructions: "Please arrive with hair washed, detangled and blow-dried straight, with no oils or leave-in products.",
     addOns: [
       { slug: "extra-length", name: "Extra length (bum length)", priceKobo: 1_000_000, extraMinutes: 45 },
       { slug: "curly-ends", name: "Curly ends", priceKobo: 500_000, extraMinutes: 20 },
@@ -68,6 +71,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
     includes: ["Cleanse & deep condition", "Blow-out", "Press & wrap finish"],
     priceKobo: 2_500_000, durationMinutes: 120, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30,
+    preparationInstructions: "Please arrive with hair detangled and free of heavy oils so the cleanse can do its work.",
     addOns: [{ slug: "trim", name: "Precision trim", priceKobo: 500_000, extraMinutes: 20 }],
   },
   {
@@ -77,6 +81,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
     includes: ["Braid-down base", "Lace melt & baby hairs", "Style finish"],
     priceKobo: 3_500_000, durationMinutes: 150, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30,
+    preparationInstructions: "Please bring your wig clean and dry, and arrive with your natural hair washed and ready to braid down.",
     addOns: [{ slug: "wig-revamp", name: "Wig revamp & wash", priceKobo: 1_500_000, extraMinutes: 40 }],
   },
   {
@@ -86,6 +91,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
     includes: ["Texture consultation", "Moisture prep", "Style & set"],
     priceKobo: 2_000_000, durationMinutes: 105, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30, addOns: [],
+    preparationInstructions: "Please arrive with hair washed and detangled, or add a note when booking if you need a wash included.",
   },
   {
     slug: "sample-soft-glam", category: "makeup", name: "Soft Glam",
@@ -94,6 +100,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
     includes: ["Skin prep", "Lashes included", "Touch-up guidance"],
     priceKobo: 3_000_000, durationMinutes: 90, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30,
+    preparationInstructions: "Please arrive with a clean, moisturised face and no makeup, so skin prep can start straight away.",
     addOns: [{ slug: "extra-lashes", name: "Luxury mink lashes", priceKobo: 500_000, extraMinutes: 0 }],
   },
   {
@@ -103,6 +110,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
     includes: ["Pre-wedding consultation", "Luxury lashes", "Touch-up kit"],
     priceKobo: 8_000_000, durationMinutes: 150, prepBufferMinutes: 15, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30,
+    preparationInstructions: "Please arrive with a clean, moisturised face. Bring inspiration photos and your veil or hair accessories if you would like them fitted.",
     addOns: [{ slug: "bridal-party", name: "Each additional bridesmaid", priceKobo: 2_500_000, extraMinutes: 60 }],
   },
   {
@@ -112,6 +120,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
     includes: ["Skin prep", "Lashes included", "Setting for longevity"],
     priceKobo: 4_000_000, durationMinutes: 105, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30, addOns: [],
+    preparationInstructions: "Please arrive with a clean, moisturised face and no makeup.",
   },
   {
     slug: "sample-photoshoot-makeup", category: "makeup", name: "Photoshoot Makeup",
@@ -120,6 +129,7 @@ export const SAMPLE_CATALOGUE: Service[] = [
     includes: ["Lighting-aware finish", "Lashes included", "On-set touch-up tips"],
     priceKobo: 3_500_000, durationMinutes: 90, prepBufferMinutes: 0, cleanupBufferMinutes: 15,
     depositType: "percentage", depositValue: 30, addOns: [],
+    preparationInstructions: "Please arrive with a clean, moisturised face and bring your shoot wardrobe or mood board if you have one.",
   },
 ];
 

@@ -7,7 +7,7 @@ import { formatNaira } from "@/features/booking/pricing";
 interface Booking {
   reference: string; status: string; startsAt: string;
   depositDueKobo: number; balanceKobo: number; subtotalKobo: number;
-  items: { name: string }[]; customer?: { name: string; email: string };
+  items: { name: string; preparationInstructions?: string }[]; customer?: { name: string; email: string };
 }
 export default function ConfirmationPage({ params }: { params: Promise<{ reference: string }> }) {
   const { reference } = use(params);
@@ -28,7 +28,7 @@ export default function ConfirmationPage({ params }: { params: Promise<{ referen
         depositDueKobo: b.depositDueKobo ?? b.deposit_due_kobo,
         balanceKobo: b.balanceKobo ?? (b.subtotal_kobo - b.deposit_due_kobo),
         subtotalKobo: b.subtotalKobo ?? b.subtotal_kobo,
-        items: (b.items ?? b.booking_items ?? []).map((i: { name?: string; service_name?: string }) => ({ name: i.name ?? i.service_name ?? "" })),
+        items: (b.items ?? b.booking_items ?? []).map((i: { name?: string; service_name?: string; preparationInstructions?: string; preparation_instructions?: string }) => ({ name: i.name ?? i.service_name ?? "", preparationInstructions: i.preparationInstructions ?? i.preparation_instructions ?? "" })),
         customer: b.customer,
       });
       setState("done");
@@ -79,6 +79,14 @@ export default function ConfirmationPage({ params }: { params: Promise<{ referen
               <div><dt className="muted">Deposit paid</dt><dd style={{ margin: 0, fontWeight: 700 }}>{formatNaira(booking.depositDueKobo)}</dd></div>
               <div><dt className="muted">Balance on the day</dt><dd style={{ margin: 0, fontWeight: 700 }}>{formatNaira(booking.balanceKobo)}</dd></div>
             </dl>
+            {booking.items.some((i) => i.preparationInstructions) && (
+              <div className="prep-panel">
+                <h3>Before your appointment</h3>
+                {booking.items.filter((i) => i.preparationInstructions).map((i) => (
+                  <p key={i.name}><strong>{i.name}:</strong> {i.preparationInstructions}</p>
+                ))}
+              </div>
+            )}
             <div className="flow-actions">
               <Link href="/my-booking" className="btn btn-dark">Manage my booking</Link>
               <Link href="/" className="btn btn-ghost">Back home</Link>
