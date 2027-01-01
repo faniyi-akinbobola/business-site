@@ -41,7 +41,7 @@ export default function ServicesPage() {
           <Reveal>
             <div className="cta-band" style={{ marginTop: "2.5rem" }}>
               <h2>Want both?</h2>
-              <p style={{ color: "var(--blush-soft)" }}>Book Hair + Makeup together — one visit, one combined duration, one deposit.</p>
+              <p style={{ color: "var(--pearl-soft)" }}>Book Hair + Makeup together — one visit, one combined duration, one deposit.</p>
               <Link href="/book" className="btn btn-primary">Book Hair + Makeup</Link>
             </div>
           </Reveal>

@@ -27,7 +27,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           <p>{CATEGORIES[cat].intro}</p>
           <div className="hero-actions">
             <Link href={`/book?category=${cat}`} className="btn btn-primary">Book {CATEGORIES[cat].name}</Link>
-            <Link href={`/services/${other}`} className="btn btn-ghost" style={{ color: "var(--cream)" }}>
+            <Link href={`/services/${other}`} className="btn btn-ghost" style={{ color: "var(--pearl)" }}>
               Also see {CATEGORIES[other].name}
             </Link>
           </div>

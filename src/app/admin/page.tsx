@@ -68,7 +68,7 @@ export default function AdminPage() {
     <><DemoBanner /><SiteHeader />
     <main><div className="wrap booking-shell">
       <p className="eyebrow">Studio admin {state?.mode === "demo" ? "· demo data" : ""}</p>
-      <h1 className="serif" style={{ color: "var(--plum)", fontSize: "2.6rem", margin: ".3rem 0 1.6rem" }}>Bookings &amp; business</h1>
+      <h1 className="serif" style={{ color: "var(--noir)", fontSize: "2.6rem", margin: ".3rem 0 1.6rem" }}>Bookings &amp; business</h1>
       {error && error !== "unauthorized" && <div className="alert alert-error" role="alert">Action failed: {error.replaceAll("_", " ")}. Please try again.</div>}
       {notice && <div className="alert alert-ok" role="status">{notice}</div>}
       {!state && !error && <div className="spinner" role="status" aria-label="Loading admin" />}

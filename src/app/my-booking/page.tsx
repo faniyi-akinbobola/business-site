@@ -58,7 +58,7 @@ export default function MyBookingPage() {
           {state === "done" && booking && (
             <div style={{ marginTop: "1.6rem" }}>
               <p><span className={`status ${booking.status}`}>{booking.status.replaceAll("_", " ")}</span></p>
-              <h2 className="serif" style={{ color: "var(--plum)" }}>{booking.items.map((i) => i.name).join(" + ")}</h2>
+              <h2 className="serif" style={{ color: "var(--noir)" }}>{booking.items.map((i) => i.name).join(" + ")}</h2>
               <p>{new Date(booking.startsAt).toLocaleString("en-NG", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</p>
               <p className="muted">Reference {booking.reference} · Deposit {formatNaira(booking.depositDueKobo)} · Balance on the day {formatNaira(booking.balanceKobo)}</p>
               <p className="muted">To reschedule or cancel, contact the studio — free up to 48 hours before your appointment. Self-service changes arrive in Phase 3.</p>

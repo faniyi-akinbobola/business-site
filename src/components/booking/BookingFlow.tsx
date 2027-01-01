@@ -6,6 +6,7 @@ import { CATEGORIES, type CategorySlug, type Service } from "@/data/catalogue";
 import { formatNaira, priceBooking } from "@/features/booking/pricing";
 import { validateCustomerIdentifiers } from "@/features/booking/holds";
 import { durationLabel } from "@/components/ServiceCard";
+import { bookingWindowDays, buildBookingDays } from "@/features/booking/window";
 
 type Step = "services" | "time" | "details" | "payment";
 const STEPS: { id: Step; label: string }[] = [
@@ -32,21 +33,11 @@ const ERROR_COPY: Record<string, string> = {
   invalid_email: "Please enter a valid email address.",
   invalid_phone: "Please enter a valid Nigerian phone number (e.g. 0803 123 4567).",
   starts_at_in_past: "That time has passed. Please choose another slot.",
+  outside_booking_window: "That date is beyond the booking window. Please choose an earlier date.",
   rate_limited: "Too many requests — please wait a moment and try again.",
 };
 const errCopy = (code: string) => ERROR_COPY[code] ?? "Something went wrong. Please try again.";
 
-function nextDays(count: number) {
-  const days: { date: string; dow: string; day: string; month: string; closed: boolean }[] = [];
-  const fmt = new Intl.DateTimeFormat("en-NG", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short" });
-  for (let i = 0; i < count; i++) {
-    const d = new Date(Date.now() + i * 86400_000);
-    const parts = Object.fromEntries(fmt.formatToParts(d).map((p) => [p.type, p.value]));
-    const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(d);
-    days.push({ date: iso, dow: parts.weekday, day: parts.day, month: parts.month, closed: parts.weekday === "Sun" });
-  }
-  return days;
-}
 const slotLabel = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-NG", { timeZone: "Africa/Lagos", hour: "numeric", minute: "2-digit" });
 const dateTimeLabel = (iso: string) =>
@@ -86,7 +77,18 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
     depositType: s.depositType, depositValue: s.depositValue,
     addOns: s.addOns.filter((a) => (selected[s.slug] ?? []).includes(a.slug)),
   }))), [chosen, selected]);
-  const days = useMemo(() => nextDays(14), []);
+  // Booking window (default 60 days, NEXT_PUBLIC_BOOKING_WINDOW_DAYS),
+  // paged a week at a time so customers can plan ahead without a wall of chips.
+  const windowDays = bookingWindowDays();
+  const days = useMemo(() => buildBookingDays(windowDays), [windowDays]);
+  const weekCount = Math.ceil(days.length / 7);
+  const [week, setWeek] = useState(0);
+  const visibleDays = days.slice(week * 7, week * 7 + 7);
+  const monthLabel = visibleDays.length
+    ? visibleDays[0].monthLabel === visibleDays[visibleDays.length - 1].monthLabel
+      ? visibleDays[0].monthLabel
+      : `${visibleDays[0].monthLabel} – ${visibleDays[visibleDays.length - 1].monthLabel}`
+    : "";
 
   const loadSlots = useCallback(async (d: string) => {
     setDate(d); setSlot(""); setSlots(null); setSlotsLoading(true); setError("");
@@ -227,7 +229,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
             {catalogue.length === 0 && !loadError && <div className="spinner" role="status" aria-label="Loading services" />}
             {(["hair", "makeup"] as CategorySlug[]).map((cat) => (
               <div key={cat} style={{ marginTop: "1.6rem" }}>
-                <h3 className="serif" style={{ color: "var(--plum)", fontSize: "1.4rem" }}>{CATEGORIES[cat].name}</h3>
+                <h3 className="serif" style={{ color: "var(--noir)", fontSize: "1.4rem" }}>{CATEGORIES[cat].name}</h3>
                 <div className="pick-list">
                   {catalogue.filter((s) => s.category === cat).map((s) => {
                     const active = s.slug in selected;
@@ -278,12 +280,21 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         {step === "time" && (
           <section className="panel" aria-labelledby="step-time">
             <h2 id="step-time">Pick a date &amp; time</h2>
-            <p className="muted">Total appointment: <strong>{durationLabel(totals.durationMinutes)}</strong>. Only genuinely available slots are shown.</p>
+            <p className="muted">Total appointment: <strong>{durationLabel(totals.durationMinutes)}</strong>. Only genuinely available slots are shown. You can book up to {windowDays} days ahead.</p>
+            <div className="date-nav">
+              <span className="month-label" aria-live="polite">{monthLabel}</span>
+              <span className="nav-btns">
+                <button type="button" className="small-btn" disabled={week === 0}
+                  onClick={() => setWeek((w) => Math.max(0, w - 1))} aria-label="Previous week">← Prev week</button>
+                <button type="button" className="small-btn" disabled={week >= weekCount - 1}
+                  onClick={() => setWeek((w) => Math.min(weekCount - 1, w + 1))} aria-label="Next week">Next week →</button>
+              </span>
+            </div>
             <div className="date-strip" role="group" aria-label="Choose a date">
-              {days.map((d) => (
+              {visibleDays.map((d) => (
                 <button key={d.date} type="button" className="date-btn" aria-pressed={date === d.date}
                   disabled={d.closed} onClick={() => void loadSlots(d.date)}
-                  aria-label={`${d.dow} ${d.day} ${d.month}${d.closed ? " (closed)" : ""}`}>
+                  aria-label={`${d.dow} ${d.day} ${d.monthLabel}${d.closed ? " (closed)" : ""}`}>
                   <small>{d.dow}</small><strong>{d.day}</strong><small>{d.closed ? "Closed" : d.month}</small>
                 </button>
               ))}

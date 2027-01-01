@@ -1,12 +1,9 @@
 import Link from "next/link";
 import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
-import ServiceCard from "@/components/ServiceCard";
-import { SAMPLE_CATALOGUE, BUSINESS } from "@/data/catalogue";
+import { BUSINESS } from "@/data/catalogue";
 
 export default function HomePage() {
-  const signature = ["sample-knotless-braids", "sample-soft-glam", "sample-bridal-glam"]
-    .map((slug) => SAMPLE_CATALOGUE.find((s) => s.slug === slug)!);
   return (
     <PageShell>
       <section className="hero">
@@ -46,20 +43,20 @@ export default function HomePage() {
           <div className="split-banners">
             <Reveal>
               <Link href="/services/hair" className="banner-card" aria-label="Explore Hair services">
-                <PhotoPanel variant="hair" word="Hair" caption="Braids · Silk press · Wig installs · Natural styling" />
+                <PhotoPanel variant="hair" word="Hair" />
                 <div className="banner-body">
                   <h3>Hair</h3>
-                  <p>Knotless braids, silk presses and installs — timed and priced before you commit.</p>
+                  <p>Explore the hair menu — every service timed and priced before you commit.</p>
                   <span className="btn btn-primary">Explore Hair</span>
                 </div>
               </Link>
             </Reveal>
             <Reveal delay={120}>
               <Link href="/services/makeup" className="banner-card" aria-label="Explore Makeup services">
-                <PhotoPanel variant="makeup" word="Makeup" caption="Soft glam · Bridal · Full glam · Photoshoot" />
+                <PhotoPanel variant="makeup" word="Makeup" />
                 <div className="banner-body">
                   <h3>Makeup</h3>
-                  <p>Skin-first glam for events, weddings and the camera — lashes included.</p>
+                  <p>Explore the makeup menu — every look described, timed and priced upfront.</p>
                   <span className="btn btn-primary">Explore Makeup</span>
                 </div>
               </Link>
@@ -72,13 +69,18 @@ export default function HomePage() {
         <div className="wrap">
           <Reveal>
             <div className="section-head">
-              <p className="eyebrow">Signature services</p>
-              <h2>Most-loved, most-booked.</h2>
-              <p className="muted">Sample menu shown while Tiff finalises her price list — structure, deposits and timings are exactly as they will run.</p>
+              <p className="eyebrow">Booked with confidence</p>
+              <h2>Clear terms, confirmed instantly.</h2>
             </div>
           </Reveal>
-          <div className="service-grid">
-            {signature.map((s, i) => <Reveal key={s.slug} delay={i * 100}><ServiceCard service={s} /></Reveal>)}
+          <div className="values-grid">
+            {[
+              ["Secure deposit", `A ${BUSINESS.depositPercent}% deposit via Paystack — card, bank transfer or USSD — secures your slot. Balance on the day.`],
+              ["Fair policies", BUSINESS.cancellation],
+              ["Verified confirmation", "Your booking is confirmed from Paystack directly and sent to your inbox — no screenshots, no guesswork."],
+            ].map(([title, body]) => (
+              <Reveal key={title}><div className="value-card"><h3>{title}</h3><p className="muted">{body}</p></div></Reveal>
+            ))}
           </div>
         </div>
       </section>
@@ -110,10 +112,10 @@ export default function HomePage() {
             <div className="cta-band">
               <p className="eyebrow">Your chair is waiting</p>
               <h2>Book Hair, Makeup — or the full transformation.</h2>
-              <p style={{ color: "var(--blush-soft)" }}>{BUSINESS.hours.label}. {BUSINESS.locationLabel}.</p>
+              <p style={{ color: "var(--pearl-soft)" }}>{BUSINESS.hours.label}. {BUSINESS.locationLabel}.</p>
               <div className="hero-actions" style={{ justifyContent: "center" }}>
                 <Link href="/book" className="btn btn-primary">Book now</Link>
-                <Link href="/services" className="btn btn-ghost" style={{ color: "var(--cream)" }}>See all services</Link>
+                <Link href="/services" className="btn btn-ghost" style={{ color: "var(--pearl)" }}>See all services</Link>
               </div>
             </div>
           </Reveal>

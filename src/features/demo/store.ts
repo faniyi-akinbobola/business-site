@@ -14,6 +14,7 @@ import { priceBooking } from "@/features/booking/pricing";
 import { validateCustomerIdentifiers, HOLD_LIMITS } from "@/features/booking/holds";
 import { renderNotification, type NotificationTemplate } from "@/features/notifications/templates";
 import { sendNotification } from "@/features/notifications/sender";
+import { bookingWindowDays, isDateWithinBookingWindow, lagosDateString } from "@/features/booking/window";
 
 export type BookingStatus = "held" | "confirmed" | "expired" | "cancelled" | "completed" | "recovery_pending";
 export type PaymentStatus = "initiated" | "pending" | "succeeded" | "failed" | "succeeded_unapplied";
@@ -124,6 +125,9 @@ export async function flushDemoNotifications() {
 /** Slots for a Lagos date (YYYY-MM-DD) given total duration incl. cleanup buffer. */
 export function demoAvailability(date: string, durationMinutes: number, now = new Date()) {
   expireDemoHolds(now);
+  if (!isDateWithinBookingWindow(date, now)) {
+    return { date, closed: false, outsideWindow: true, bookingWindowDays: bookingWindowDays(), slots: [] as string[] };
+  }
   const st = store();
   const dow = new Date(`${date}T12:00:00+01:00`).getUTCDay();
   if (BUSINESS.hours.closedDays.includes(dow) || st.blocks.some((b) => b.date === date)) {
@@ -159,6 +163,7 @@ export function createDemoHold(input: CreateHoldInput, opts: { now?: Date; holdM
   if (!ids.ok) throw new Error(ids.error);
   const start = +new Date(input.startsAt);
   if (Number.isNaN(start) || start <= +now) throw new Error("starts_at_in_past");
+  if (!isDateWithinBookingWindow(lagosDateString(new Date(start)), now)) throw new Error("outside_booking_window");
 
   // Independent per-identifier limits (mirrors create_booking_hold SQL).
   const active = st.bookings.filter((b) => b.status === "held" && b.holdExpiresAt && +new Date(b.holdExpiresAt) > +now);
@@ -311,6 +316,7 @@ export async function rescheduleDemoBooking(reference: string, newStartsAt: stri
   if (!b) throw new Error("booking_not_found");
   const duration = (+new Date(b.endsAt) - +new Date(b.startsAt)) / 60000;
   const start = +new Date(newStartsAt);
+  if (!isDateWithinBookingWindow(lagosDateString(new Date(start)))) throw new Error("outside_booking_window");
   const reservedEnd = start + (duration + 15) * 60000;
   const clash = st.bookings.some((x) => x !== b && (x.status === "held" || x.status === "confirmed") &&
     overlaps(start, reservedEnd, +new Date(x.startsAt), +new Date(x.reservedEnd)));

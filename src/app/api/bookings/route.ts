@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase";
 import { rateLimit } from "@/lib/rate-limit";
 import { isDemoMode } from "@/lib/mode";
 import { createDemoHold } from "@/features/demo/store";
+import { isDateWithinBookingWindow, lagosDateString } from "@/features/booking/window";
 export const runtime = "nodejs";
 const demoSchema = z.object({
   fullName: z.string().min(2).max(120), email: z.string().email(), phone: z.string().min(7).max(20),
@@ -16,7 +17,7 @@ const liveSchema = z.object({
   resourceId: z.string().uuid(), startsAt: z.string().datetime(),
   items: z.array(z.object({ serviceId: z.string().uuid(), addOnIds: z.array(z.string().uuid()).default([]) })).min(1).max(4),
 });
-const KNOWN = ["hold_limit_email","hold_limit_phone","hold_rate_email","hold_rate_phone","hold_cooldown_email","hold_cooldown_phone","slot_blocked","slot_taken","service_not_available","starts_at_in_past","invalid_email","invalid_phone"];
+const KNOWN = ["hold_limit_email","hold_limit_phone","hold_rate_email","hold_rate_phone","hold_cooldown_email","hold_cooldown_phone","slot_blocked","slot_taken","outside_booking_window","service_not_available","starts_at_in_past","invalid_email","invalid_phone"];
 /** Create a booking hold. Limits/overlap/pricing enforced server-side
  *  (Postgres RPC live; demo adapter mirrors the same rules). */
 export async function POST(request: Request) {
@@ -35,6 +36,9 @@ export async function POST(request: Request) {
   }
   const parsed = liveSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+  if (!isDateWithinBookingWindow(lagosDateString(new Date(parsed.data.startsAt)))) {
+    return NextResponse.json({ error: "outside_booking_window" }, { status: 409 });
+  }
   const ids = validateCustomerIdentifiers(parsed.data.email, parsed.data.phone);
   if (!ids.ok) return NextResponse.json({ error: ids.error }, { status: 400 });
   const supabase = createServiceClient();

@@ -41,7 +41,7 @@ business-site/
 │   │   └── booking/BookingFlow.tsx # 4-step journey + summary + demo checkout
 │   ├── data/catalogue.ts           # single SAMPLE catalogue (mirrors seed.sql)
 │   ├── features/
-│   │   ├── booking/{normalize.ts,pricing.ts,holds.ts}
+│   │   ├── booking/{normalize.ts,pricing.ts,holds.ts,window.ts}
 │   │   ├── payments/{signature.ts,webhook-processor.ts,reconcile.ts}
 │   │   ├── notifications/{templates.ts,sender.ts}  # Resend or simulated
 │   │   └── demo/store.ts           # demo adapter (see below)
@@ -178,6 +178,16 @@ no public access; authenticated customers see only their own rows; admin via
 `profiles.role`. Guest lookup (Phase 3) via verified server endpoint
 (reference + email/phone, rate-limited). Service-role key server-only.
 
+### Booking window
+
+Customers can book up to **60 days ahead** by default
+(`NEXT_PUBLIC_BOOKING_WINDOW_DAYS`, read on client and server so they
+always agree). The date picker pages a week at a time with month labels
+and prev/next-week navigation; closed Sundays render disabled. The
+window is enforced server-side in the availability API, demo adapter and
+hold creation (`outside_booking_window`), not just hidden in the UI.
+(Previously the picker hardcoded 14 days, hiding later availability.)
+
 ## Phases
 
 - **Phase 1 (this branch)**: schema/RLS/RPCs, holds, Paystack
@@ -215,9 +225,11 @@ Routes: `/`, `/services`, `/services/hair`, `/services/makeup`,
 Public nav: Services · Hair · Makeup · My Booking · Book Now (no owner
 sign-in; discreet footer admin link).
 
-Design: interim editorial identity — deep plum, clay and blush on warm cream,
-serif display type, asymmetric banners that stack on mobile. Deliberately not
-generic ivory-and-gold; final palette to be derived from Tiff's portfolio.
+Design: "Noir & Pearl" editorial identity (chosen by the user 2027-01-01) —
+near-black espresso (#171210), warm white/pearl background, soft taupe
+neutrals, muted bronze accent used sparingly; serif display type, asymmetric
+banners that stack on mobile. Interim pending Tiff's portfolio photography,
+against which the palette will be checked.
 No portfolio photos exist yet, so visual panels are typographic/gradient
 placeholders explicitly captioned as such — no stock presented as Tiff's
 work. Sample services/prices are labelled sample throughout. Plain global

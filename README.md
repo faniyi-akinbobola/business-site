@@ -7,7 +7,8 @@ Paystack. Architecture: see [docs/architecture.md](docs/architecture.md).
 > Branch `feat/nextjs-redesign`: **Phase 2 — customer-facing website &
 > booking experience** (on the Phase 1 foundation). The original one-page prototype (`index.html`) is
 > preserved in Git history on `main` and still present on this branch; the
-> public multi-page experience is now built (Phase 2). Sample services/prices in
+> public multi-page experience is now built (Phase 2). Design: "Noir & Pearl"
+> (near-black espresso, pearl, taupe, muted bronze), interim pending Tiff's portfolio. Sample services/prices in
 > `supabase/seed.sql` are placeholders — replace with Tiff's real menu,
 > location, hours and portfolio before launch.
 

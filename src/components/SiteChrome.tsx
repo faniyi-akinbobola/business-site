@@ -72,11 +72,11 @@ export function SiteFooter() {
   );
 }
 
-export function PhotoPanel({ variant, word, caption }: { variant: "hair" | "makeup"; word: string; caption: string }) {
+export function PhotoPanel({ variant, word, caption }: { variant: "hair" | "makeup"; word: string; caption?: string }) {
   return (
     <div className={`photo-panel ${variant}`} role="img" aria-label={`${word} — portfolio photography coming soon`}>
       <span className="big-word" aria-hidden="true">{word}</span>
-      <p className="caption">{caption}</p>
+      {caption ? <p className="caption">{caption}</p> : null}
     </div>
   );
 }
