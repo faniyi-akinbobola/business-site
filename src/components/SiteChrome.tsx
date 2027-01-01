@@ -32,76 +32,61 @@ const TikTokIcon = () => (
 const MailIcon = () => (
   <svg {...iconProps}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
 );
-const PinIcon = () => (
-  <svg {...iconProps}><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" /><circle cx="12" cy="10" r="2.6" /></svg>
-);
-const ClockIcon = () => (
-  <svg {...iconProps}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg>
-);
-const ShieldIcon = () => (
-  <svg {...iconProps}><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
-);
-const CalendarIcon = () => (
-  <svg {...iconProps}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
-);
 
 export function SiteFooter() {
+  const socials = [
+    { label: "Instagram, handle to be confirmed", Icon: InstagramIcon },
+    { label: "WhatsApp, number to be confirmed", Icon: WhatsAppIcon },
+    { label: "Email, to be confirmed", Icon: MailIcon },
+    { label: "TikTok, handle to be confirmed", Icon: TikTokIcon },
+  ];
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <Link href="/" className="footer-logo" aria-label={`${BUSINESS.name} home`}>
-              <span className="name">Tiffe</span>
-              <span className="sub">Beauty Studio</span>
-            </Link>
-            <p className="footer-tagline">
-              Hair and makeup by Tiffe, considered, composed, and booked in minutes.
-              Clear prices, real slots and instant confirmation: secure your slot with a deposit, then arrive &amp; glow.
-            </p>
-            {/* Handles are not confirmed yet, so these are labelled chips, not dead links. */}
-            <ul className="footer-socials" aria-label="Contact channels (details to be confirmed)">
-              <li><span className="footer-chip"><InstagramIcon /> Instagram, handle TBC</span></li>
-              <li><span className="footer-chip"><WhatsAppIcon /> WhatsApp, number TBC</span></li>
-              <li><span className="footer-chip"><TikTokIcon /> TikTok, handle TBC</span></li>
-              <li><span className="footer-chip"><MailIcon /> Email, TBC</span></li>
-            </ul>
+        <div className="footer-panel">
+          <div className="footer-grid">
+            <div className="footer-brand">
+              <Link href="/" className="footer-logo" aria-label={`${BUSINESS.name} home`}>Tiffe</Link>
+              <p className="footer-tagline">Hair and makeup by Tiffe.</p>
+              {/* Handles are not confirmed yet, so icons are labelled, not dead links. */}
+              <ul className="footer-socials" aria-label="Contact channels (details to be confirmed)">
+                {socials.map(({ label, Icon }) => (
+                  <li key={label}>
+                    <span className="footer-social" role="img" aria-label={label} title={label}><Icon /></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <nav className="footer-col" aria-label="Explore">
+              <h3>Explore</h3>
+              <ul>
+                <li><Link href="/services">Services</Link></li>
+                <li><Link href="/about">About</Link></li>
+                <li><Link href="/gallery">Gallery</Link></li>
+                <li><Link href="/book">Book an appointment</Link></li>
+                <li><Link href="/my-booking">Find my booking</Link></li>
+              </ul>
+            </nav>
+
+            <div className="footer-col">
+              <h3>Hours</h3>
+              <p>Monday to Saturday<br />9am to 6pm</p>
+              <p>Closed Sundays</p>
+            </div>
+
+            <div className="footer-col">
+              <h3>Booking</h3>
+              <p>{BUSINESS.depositPercent}% deposit, balance on the day.</p>
+              <p>Free changes up to 48 hours before.</p>
+              <p><Link href="/booking-policy" className="footer-policy-link">Booking policy</Link></p>
+            </div>
           </div>
 
-          <nav className="footer-col" aria-label="Explore">
-            <h3>Explore</h3>
-            <ul>
-              <li><Link href="/services">All services</Link></li>
-              <li><Link href="/services/hair">Hair</Link></li>
-              <li><Link href="/services/makeup">Makeup</Link></li>
-              <li><Link href="/about">About Tiffe</Link></li>
-              <li><Link href="/gallery">Gallery</Link></li>
-              <li><Link href="/book">Book an appointment</Link></li>
-              <li><Link href="/my-booking">Find my booking</Link></li>
-            </ul>
-          </nav>
-
-          <div className="footer-col">
-            <h3>Visit</h3>
-            <ul className="footer-info">
-              <li><PinIcon /><span>{BUSINESS.locationLabel} <span className="footer-tbc">(TBC)</span></span></li>
-              <li><ClockIcon /><span>{BUSINESS.hours.label}</span></li>
-              <li><CalendarIcon /><span>Book up to 60 days ahead, Sundays closed</span></li>
-            </ul>
+          <div className="footer-base">
+            <span>© {new Date().getFullYear()} {BUSINESS.name}</span>
+            <span>Sample prices and policy, to be confirmed by Tiffe.</span>
           </div>
-
-          <div className="footer-col">
-            <h3>Policies</h3>
-            <ul className="footer-info">
-              <li><ShieldIcon /><span>Deposit: {BUSINESS.depositPercent}% via Paystack (card, transfer or USSD), balance on the day.</span></li>
-              <li><span>{BUSINESS.cancellation}</span></li>
-              <li><span>No account needed to book, confirmation and a secure lookup link come by email/phone.</span></li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="footer-base">
-          <span>© {new Date().getFullYear()} {BUSINESS.name}. Sample content pending Tiffe&apos;s final menu, photos &amp; contact details.</span>
         </div>
       </div>
     </footer>

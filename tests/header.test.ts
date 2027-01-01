@@ -31,10 +31,20 @@ describe("site header", () => {
     expect(header.match(/Book Now/g)).toHaveLength(2);
   });
 
-  it("footer socials include TikTok as a labelled TBC chip, not a dead link", () => {
-    expect(chrome).toContain("TikTok, handle TBC");
-    expect(chrome).toContain("Instagram, handle TBC");
-    expect(chrome).toContain("WhatsApp, number TBC");
+  it("footer is the simple 4-column layout with icon-only socials and a policy link", () => {
+    expect(chrome).toContain("Hair and makeup by Tiffe.");
+    expect(chrome).toContain('aria-label={label}');
+    expect(chrome).toContain("TikTok, handle to be confirmed");
+    expect(chrome).toContain("Instagram, handle to be confirmed");
+    expect(chrome).toContain("WhatsApp, number to be confirmed");
+    expect(chrome).not.toContain("footer-chip");
+    expect(chrome).toContain("<h3>Hours</h3>");
+    expect(chrome).toContain("<h3>Booking</h3>");
+    expect(chrome).toContain('href="/booking-policy"');
+    expect(chrome).not.toContain("Visit");
+    expect(chrome).not.toContain("locationLabel");
+    expect(chrome).not.toContain("/admin");
+    expect(existsSync("src/app/booking-policy/page.tsx")).toBe(true);
   });
 
   it("no public admin links in the header", () => {
