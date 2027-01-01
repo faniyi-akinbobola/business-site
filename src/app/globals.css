@@ -106,10 +106,10 @@ a { color: inherit; }
 .service-meta .price { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--noir); }
 .service-card .btn { margin-top: .6rem; }
 
-.steps-grid, .values-grid { display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fit, minmax(min(240px,100%), 1fr)); }
-.step-card, .value-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem; }
+.steps-grid { display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fit, minmax(min(240px,100%), 1fr)); }
+.step-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem; }
 .step-card .num { font-family: var(--serif); font-style: italic; font-size: 2rem; color: var(--bronze); }
-.step-card h3, .value-card h3 { font-family: var(--serif); color: var(--noir); margin: .4rem 0; }
+.step-card h3 { font-family: var(--serif); color: var(--noir); margin: .4rem 0; }
 .cta-band { background: linear-gradient(140deg, var(--noir), #3a2c22); color: var(--pearl); border-radius: calc(var(--radius) + 8px);
   padding: clamp(2.2rem, 6vw, 4rem); text-align: center; }
 .cta-band h2 { font-family: var(--serif); font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .8rem; }

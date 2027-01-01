@@ -69,36 +69,17 @@ export default function HomePage() {
         <div className="wrap">
           <Reveal>
             <div className="section-head">
-              <p className="eyebrow">Booked with confidence</p>
-              <h2>Clear terms, confirmed instantly.</h2>
-            </div>
-          </Reveal>
-          <div className="values-grid">
-            {[
-              ["Secure deposit", `A ${BUSINESS.depositPercent}% deposit via Paystack — card, bank transfer or USSD — secures your slot. Balance on the day.`],
-              ["Fair policies", BUSINESS.cancellation],
-              ["Verified confirmation", "Your booking is confirmed from Paystack directly and sent to your inbox — no screenshots, no guesswork."],
-            ].map(([title, body]) => (
-              <Reveal key={title}><div className="value-card"><h3>{title}</h3><p className="muted">{body}</p></div></Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="wrap">
-          <Reveal>
-            <div className="section-head">
               <p className="eyebrow">How booking works</p>
               <h2>No DMs. No guesswork.</h2>
+              <p className="muted">Clear terms from the start, confirmed instantly — here is the whole journey.</p>
             </div>
           </Reveal>
           <div className="steps-grid">
             {[
-              ["01", "Choose your services", "Pick Hair, Makeup — or both together. Add-ons adjust price and time instantly."],
-              ["02", "Pick a real slot", "Live availability only. Your slot is held while you pay, so nobody can take it mid-checkout."],
-              ["03", "Secure with a deposit", `Pay ${BUSINESS.depositPercent}% via Paystack (card, transfer or USSD). Confirmation lands in your inbox immediately.`],
-              ["04", "Arrive & glow", "Balance on the day. Need to move? One free reschedule up to 48 hours before."],
+              ["01", "Choose your services", "Pick Hair, Makeup — or both together in one appointment. Prices, timings and add-ons are clear before you commit."],
+              ["02", "Pick a real slot", "Live availability only, and your slot is held while you pay — so nobody can take it mid-checkout."],
+              ["03", "Secure with a deposit", `Pay ${BUSINESS.depositPercent}% via Paystack — card, bank transfer or USSD. Your booking is confirmed from Paystack directly and sent to your inbox. Balance on the day.`],
+              ["04", "Arrive & glow", BUSINESS.cancellation],
             ].map(([num, title, body]) => (
               <Reveal key={num}><div className="step-card"><span className="num">{num}</span><h3>{title}</h3><p className="muted">{body}</p></div></Reveal>
             ))}
