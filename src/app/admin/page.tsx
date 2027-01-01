@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { DemoBanner, SiteHeader } from "@/components/SiteChrome";
 import { formatNaira } from "@/features/booking/pricing";
 
@@ -21,6 +22,7 @@ interface AdminState {
 const label = (iso?: string) => iso ? new Date(iso).toLocaleString("en-NG", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
 
 export default function AdminPage() {
+  const router = useRouter();
   const [state, setState] = useState<AdminState | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -35,10 +37,10 @@ export default function AdminPage() {
   const load = useCallback(async () => {
     try {
       const r = await fetch("/api/admin", { headers: headers() });
-      if (r.status === 401) { setError("unauthorized"); return; }
+      if (r.status === 401 || r.status === 503) { router.replace("/admin/login"); return; }
       setState(await r.json());
     } catch { setError("load_failed"); }
-  }, [headers]);
+  }, [headers, router]);
   useEffect(() => { void load(); }, [load]);
 
   async function act(body: Record<string, unknown>, message: string) {

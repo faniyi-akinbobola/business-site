@@ -4,7 +4,7 @@ import Reveal from "@/components/Reveal";
 import { CATEGORIES, SAMPLE_CATALOGUE } from "@/data/catalogue";
 import { formatNaira } from "@/features/booking/pricing";
 
-export const metadata = { title: "Services — Tiff Beauty Studio" };
+export const metadata = { title: "Services — Tiffe Beauty Studio" };
 
 export default function ServicesPage() {
   return (
@@ -26,7 +26,7 @@ export default function ServicesPage() {
                 <Reveal key={cat} delay={i * 120}>
                   <Link href={`/services/${cat}`} className="banner-card" aria-label={`Explore ${CATEGORIES[cat].name} services`}>
                     <PhotoPanel variant={cat} word={CATEGORIES[cat].name}
-                      caption={`${services.map((s) => s.name).join(" · ")} — portfolio photos coming with Tiff's gallery.`} />
+                      caption={`${services.map((s) => s.name).join(" · ")} — portfolio photos coming with Tiffe's gallery.`} />
                     <div className="banner-body">
                       <h3>{CATEGORIES[cat].headline}</h3>
                       <p>{CATEGORIES[cat].intro}</p>

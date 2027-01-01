@@ -1,9 +1,9 @@
-# Tiff Beauty Studio — Architecture
+# Tiffe Beauty Studio — Architecture
 
 Premium multi-page beauty booking platform (Hair + Makeup), Paystack deposits,
 Supabase backend. This document is the Phase 1 implementation record; the
 approved design direction (editorial luxury, mobile-first, identity derived
-from Tiff's portfolio) is implemented in Phase 2 (see Phase 2 section below).
+from Tiffe's portfolio) is implemented in Phase 2 (see Phase 2 section below).
 
 ## Project directory structure
 
@@ -64,7 +64,7 @@ Money is integer **kobo**; times are `timestamptz` (UTC), displayed Africa/Lagos
   (normalized email/phone, `auth_user_id` nullable for guests)
 - `service_categories`, `services` (price, duration, prep/cleanup buffers,
   deposit rule), `add_ons`, `service_add_ons`
-- `resources` (MVP: one — Tiff), `business_hours`, `availability_blocks`
+- `resources` (MVP: one — Tiffe), `business_hours`, `availability_blocks`
 - `bookings` — status enum `held/confirmed/expired/cancelled/completed/
   no_show/recovery_pending/payment_conflict`; `reserved_range` includes
   buffers; totals snapshotted. **Exclusion constraint**: no two bookings in
@@ -121,7 +121,7 @@ allocations — never a hand-edited number.
 5. **Late payment** (hold expired): slot still free → recover and confirm.
    Slot taken → `recovery_pending`, customer offered alternatives with a
    deadline (12h, or 2h before the appointment, whichever sooner; min 30
-   min), Tiff notified. `recover_late_payment` is transactional: rechecks
+   min), Tiffe notified. `recover_late_payment` is transactional: rechecks
    availability and atomically reserves the alternative (exclusion
    constraint backstop) **before** applying the payment allocation.
    Decline/deadline → refund queued; refund failure → admin attention queue.
@@ -130,7 +130,7 @@ allocations — never a hand-edited number.
    bookings near hold expiry, using the same idempotent confirmation path.
 7. Cancellation policy (no deposit credits in v1): cancel ≥48h → full
    deposit refund; one free reschedule ≥48h; <48h/no-show → deposit
-   forfeited; Tiff cancels → full refund. Rules in `site_settings`.
+   forfeited; Tiffe cancels → full refund. Rules in `site_settings`.
 
 ## Webhook signing (verified against Paystack docs, 2026-12-31)
 
@@ -214,7 +214,7 @@ claim/fail/requeue/lease-expiry conditional completion, signature schemes
 (valid/tampered/replay/legacy transition), phone/email normalization.
 
 Not yet verified live: Supabase project, Paystack account/keys/webhook
-delivery, Vercel deployment/cron plan. Those need Tiff's accounts.
+delivery, Vercel deployment/cron plan. Those need Tiffe's accounts.
 
 
 ## Phase 2 — customer-facing website & booking experience
@@ -223,25 +223,40 @@ Routes: `/`, `/services`, `/services/hair`, `/services/makeup`,
 `/book` (preselection via `?service=<slug>` / `?category=<hair|makeup>`),
 `/book/confirmation/[reference]`, `/my-booking`, `/admin`, `/admin/login`.
 Public nav: Services · Hair · Makeup · My Booking · Book Now (no owner
-sign-in; discreet footer admin link).
+sign-in; no admin link anywhere on the public site, footer included).
 
-Accounts: customers book as **guests** — no sign-up/login. Identity for
-lookup is booking reference + registered email/phone (verified, rate-limited).
-"Studio admin" in the footer is Tiff's private dashboard (bookings, services,
-pricing, availability), deliberately kept out of the main nav. In demo mode
-(no Supabase env) `/admin/login` explains there are no real accounts and opens
-the sample-data demo admin without credentials; in live mode it is a Supabase
-Auth email/password sign-in, with owner/staff role verified server-side on
-every admin request. Footer social/contact entries are labelled "TBC" chips,
-not dead links, until Tiff confirms her Instagram/WhatsApp/email.
+Accounts: customers book as **guests** — no sign-up/login ("No account needed
+to book" is shown before the journey begins; full name, email and phone are
+collected). Identity for lookup is booking reference + registered email/phone
+(verified, rate-limited, generic errors). A verified lookup issues a
+short-lived (15-minute) HMAC-signed manage token scoped to that booking;
+sensitive actions (customer cancellation) require it.
+
+Admin: **no public-facing admin links anywhere, including the footer.**
+Tiffe/staff reach the dashboard directly at `/admin` / `/admin/login`
+(bookmark it). Unauthenticated `/admin` redirects to `/admin/login`.
+Live mode is Supabase Auth email/password with owner/staff role verified
+server-side on every admin page/API/action, RLS maintained, and **no public
+admin registration** — owner/staff accounts are provisioned or invited via
+Supabase only. Demo mode requires explicit `DEMO_MODE=true` on a
+non-production build and is entered only through `/admin/login` (demo cookie
+gate); production builds never serve demo/sample data — without Supabase
+configuration, APIs return `503 setup_required` and `/admin/login` shows a
+setup-required notice. Hiding the URL is not the security mechanism.
+
+Name note (2027-01-01): the owner is **Tiffe** (with an e), corrected from
+"Tiff"; working name "Tiffe Beauty Studio". Earlier domain/handle checks were
+run against the "Tiff" spelling and must be rechecked for "Tiffe" before
+buying a domain or locking handles. Footer social/contact entries are labelled "TBC" chips,
+not dead links, until Tiffe confirms her Instagram/WhatsApp/email.
 
 Design: "Noir & Pearl" editorial identity (chosen by the user 2027-01-01) —
 near-black espresso (#171210), warm white/pearl background, soft taupe
 neutrals, muted bronze accent used sparingly; serif display type, asymmetric
-banners that stack on mobile. Interim pending Tiff's portfolio photography,
+banners that stack on mobile. Interim pending Tiffe's portfolio photography,
 against which the palette will be checked.
 No portfolio photos exist yet, so visual panels are typographic/gradient
-placeholders explicitly captioned as such — no stock presented as Tiff's
+placeholders explicitly captioned as such — no stock presented as Tiffe's
 work. Sample services/prices are labelled sample throughout. Plain global
 CSS (no Tailwind) chosen for build reliability and bundle weight; one
 copy-in reveal animation, disabled under `prefers-reduced-motion`.
@@ -273,11 +288,11 @@ owner/staff, checked server-side on every admin API request.
 Outbox-based (`notifications` table live; in-memory outbox in demo) with
 templates for customer booking confirmation, payment confirmation, payment
 failure, hold expiry, cancellation, rescheduling, and new-booking alert to
-Tiff. Sender: Resend when `RESEND_API_KEY` is set, otherwise simulated and
+Tiffe. Sender: Resend when `RESEND_API_KEY` is set, otherwise simulated and
 logged — never silently dropped. `send-notifications` job claims, sends and
 conditionally completes; failures back off for retry.
 
-### Still needed from Tiff before launch
+### Still needed from Tiffe before launch
 
 Business name confirmation, real service list/prices/durations/add-ons,
 deposit rule, cancellation policy, working hours, studio location,

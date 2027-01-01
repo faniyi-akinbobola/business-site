@@ -64,7 +64,7 @@ export default function ConfirmationPage({ params }: { params: Promise<{ referen
               <>
                 <div className="confirm-badge" aria-hidden="true">✓</div>
                 <h2 id="confirmed">You&apos;re booked{booking.customer ? `, ${booking.customer.name.split(" ")[0]}` : ""}.</h2>
-                <p className="muted">Confirmation and payment receipt have been emailed to you. Tiff has been notified too.</p>
+                <p className="muted">Confirmation and payment receipt have been emailed to you. Tiffe has been notified too.</p>
               </>
             ) : (
               <>

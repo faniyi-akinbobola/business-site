@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) {
-    // Test/simulated mode until Tiff's Paystack account is ready.
+    // Test/simulated mode until Tiffe's Paystack account is ready.
     return NextResponse.json({
       reference,
       amountKobo: booking.deposit_due_kobo,

@@ -347,7 +347,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
                 {fieldErrors.phone && <span className="error" role="alert">{fieldErrors.phone}</span>}
               </div>
               <div className="field">
-                <label htmlFor="notes">Anything Tiff should know? <span className="muted">(optional)</span></label>
+                <label htmlFor="notes">Anything Tiffe should know? <span className="muted">(optional)</span></label>
                 <textarea id="notes" rows={3} value={details.notes}
                   onChange={(e) => setDetails({ ...details, notes: e.target.value })} />
               </div>

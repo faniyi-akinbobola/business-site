@@ -13,6 +13,8 @@ export default function MyBookingPage() {
   const [contact, setContact] = useState("");
   const [booking, setBooking] = useState<Booking | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "not-found" | "error" | "done">("idle");
+  const [manageToken, setManageToken] = useState("");
+  const [notice, setNotice] = useState("");
 
   async function lookup(e: React.FormEvent) {
     e.preventDefault(); setState("loading"); setBooking(null);
@@ -22,6 +24,7 @@ export default function MyBookingPage() {
       if (r.status === 404) { setState("not-found"); return; }
       if (!r.ok) { setState("error"); return; }
       const b = j.booking;
+      setManageToken(j.manageToken ?? "");
       setBooking({
         reference: b.reference, status: b.status, startsAt: b.startsAt ?? b.starts_at,
         depositDueKobo: b.depositDueKobo ?? b.deposit_due_kobo,
@@ -61,7 +64,22 @@ export default function MyBookingPage() {
               <h2 className="serif" style={{ color: "var(--noir)" }}>{booking.items.map((i) => i.name).join(" + ")}</h2>
               <p>{new Date(booking.startsAt).toLocaleString("en-NG", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</p>
               <p className="muted">Reference {booking.reference} · Deposit {formatNaira(booking.depositDueKobo)} · Balance on the day {formatNaira(booking.balanceKobo)}</p>
-              <p className="muted">To reschedule or cancel, contact the studio — free up to 48 hours before your appointment. Self-service changes arrive in Phase 3.</p>
+              <p className="muted">Free cancellation or one free reschedule up to 48 hours before your appointment (sample policy — to confirm). To reschedule, contact the studio.</p>
+              {notice && <div className="alert alert-ok" role="status">{notice}</div>}
+              {booking.status !== "cancelled" && booking.status !== "expired" && (
+                <button type="button" className="btn btn-ghost" style={{ marginRight: ".6rem" }}
+                  onClick={async () => {
+                    if (!window.confirm(`Cancel booking ${booking.reference}?`)) return;
+                    const r = await fetch(`/api/bookings/${encodeURIComponent(booking.reference)}/actions`, {
+                      method: "POST", headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ action: "cancel", manageToken }),
+                    });
+                    if (r.ok) { setBooking({ ...booking, status: "cancelled" }); setNotice("Booking cancelled. A confirmation has been sent to you."); }
+                    else setNotice("We couldn't cancel online — please contact the studio and quote your reference.");
+                  }}>
+                  Cancel this booking
+                </button>
+              )}
               <Link href="/book" className="btn btn-dark">Book another appointment</Link>
             </div>
           )}

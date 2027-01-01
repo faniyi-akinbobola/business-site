@@ -12,7 +12,7 @@ export interface OutgoingNotification {
 
 export async function sendNotification(n: OutgoingNotification): Promise<{ mode: "resend" | "simulated"; id?: string }> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.NOTIFICATIONS_FROM_EMAIL ?? "Tiff Beauty Studio <bookings@example.com>";
+  const from = process.env.NOTIFICATIONS_FROM_EMAIL ?? "Tiffe Beauty Studio <bookings@example.com>";
   const to = n.recipient === "owner" ? process.env.OWNER_NOTIFICATION_EMAIL : n.recipient;
   if (!key || !to) {
     console.info(`[notification:simulated] to=${to ?? n.recipient} subject="${n.subject}"`);

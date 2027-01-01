@@ -1,10 +1,10 @@
--- SAMPLE seed data for local development only. Replace with Tiff's real
+-- SAMPLE seed data for local development only. Replace with Tiffe's real
 -- services, prices and hours before launch. Mirrors src/data/catalogue.ts.
 insert into service_categories (slug, name, sort_order) values
   ('hair', 'Hair', 1), ('makeup', 'Makeup', 2)
 on conflict (slug) do nothing;
 
-insert into resources (name) values ('Tiff')
+insert into resources (name) values ('Tiffe')
 on conflict do nothing;
 
 insert into site_settings (key, value) values

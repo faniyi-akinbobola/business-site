@@ -9,7 +9,7 @@ export function generateStaticParams() { return [{ category: "hair" }, { categor
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   const cat = CATEGORIES[category as CategorySlug];
-  return { title: cat ? `${cat.name} — Tiff Beauty Studio` : "Services" };
+  return { title: cat ? `${cat.name} — Tiffe Beauty Studio` : "Services" };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
@@ -36,12 +36,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
       <section className="section">
         <div className="wrap">
           <div className="sample-note" role="note">
-            <strong>Sample menu:</strong> services, prices and durations below are placeholders while Tiff finalises her
+            <strong>Sample menu:</strong> services, prices and durations below are placeholders while Tiffe finalises her
             real menu and portfolio photos. Booking, deposits and availability work exactly as they will at launch.
           </div>
           <div style={{ marginBottom: "2.5rem" }}>
             <PhotoPanel variant={cat} word={CATEGORIES[cat].name}
-              caption={`Tiff's ${CATEGORIES[cat].name.toLowerCase()} portfolio will appear here — real client work only, never stock presented as hers.`} />
+              caption={`Tiffe's ${CATEGORIES[cat].name.toLowerCase()} portfolio will appear here — real client work only, never stock presented as hers.`} />
           </div>
           <div className="service-grid">
             {services.map((s, i) => <Reveal key={s.slug} delay={i * 80}><ServiceCard service={s} /></Reveal>)}

@@ -3,6 +3,7 @@ import { isDemoMode } from "@/lib/mode";
 import { getDemoBooking } from "@/features/demo/store";
 import { createServiceClient } from "@/lib/supabase";
 import { rateLimit } from "@/lib/rate-limit";
+import { issueLookupToken } from "@/lib/lookup-token";
 export const runtime = "nodejs";
 /** Verified lookup: reference + matching email/phone. Generic 404 otherwise. */
 export async function GET(request: Request, { params }: { params: Promise<{ reference: string }> }) {
@@ -14,7 +15,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ refe
   if (isDemoMode()) {
     const booking = getDemoBooking(reference, contact);
     if (!booking) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    return NextResponse.json({ mode: "demo", booking });
+    return NextResponse.json({ mode: "demo", booking, manageToken: issueLookupToken(reference) });
   }
   const supabase = createServiceClient();
   const { data: booking } = await supabase.from("bookings")
@@ -22,8 +23,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ refe
     .eq("reference", reference).single();
   const c = booking?.customers as unknown as { email_normalized: string; phone_normalized: string } | undefined;
   const normalized = contact.trim().toLowerCase();
-  if (!booking || !c || (c.email_normalized !== normalized && c.phone_normalized !== contact.trim())) {
+  if (!booking || !c || (c.email_normalized !== normalized && c.phone_normalized !== contact.trim() && c.phone_normalized !== contact.trim().replace(/^0/, "+234"))) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
-  return NextResponse.json({ mode: "live", booking });
+  return NextResponse.json({ mode: "live", booking, manageToken: issueLookupToken(reference) });
 }

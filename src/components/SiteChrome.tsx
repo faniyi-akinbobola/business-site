@@ -17,7 +17,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="wrap">
         <Link href="/" className="logo" aria-label={`${BUSINESS.name} home`}>
-          <span className="name">Tiff</span>
+          <span className="name">Tiffe</span>
           <span className="sub">Beauty Studio</span>
         </Link>
         <nav className="main-nav" aria-label="Main">
@@ -66,11 +66,11 @@ export function SiteFooter() {
         <div className="footer-grid">
           <div className="footer-brand">
             <Link href="/" className="footer-logo" aria-label={`${BUSINESS.name} home`}>
-              <span className="name">Tiff</span>
+              <span className="name">Tiffe</span>
               <span className="sub">Beauty Studio</span>
             </Link>
             <p className="footer-tagline">
-              Hair and makeup by Tiff — considered, composed, and booked in minutes.
+              Hair and makeup by Tiffe — considered, composed, and booked in minutes.
               No DMs, no guesswork: pick a real slot, secure it with a deposit, arrive &amp; glow.
             </p>
             {/* Handles are not confirmed yet, so these are labelled chips, not dead links. */}
@@ -112,12 +112,7 @@ export function SiteFooter() {
         </div>
 
         <div className="footer-base">
-          <span>© {new Date().getFullYear()} {BUSINESS.name}. Sample content pending Tiff&apos;s final menu, photos &amp; contact details.</span>
-          {/* Discreet owner entry point: Tiff's dashboard for bookings/services.
-              Kept out of the main nav; live access needs Supabase Auth + owner role. */}
-          <Link href="/admin/login" className="footer-admin" title="Owner dashboard — sign in to manage bookings and services">
-            Studio admin
-          </Link>
+          <span>© {new Date().getFullYear()} {BUSINESS.name}. Sample content pending Tiffe&apos;s final menu, photos &amp; contact details.</span>
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 /**
  * Single sample catalogue shared by the public site, demo adapter and
- * supabase/seed.sql. SAMPLE CONTENT: replace with Tiff's real services,
+ * supabase/seed.sql. SAMPLE CONTENT: replace with Tiffe's real services,
  * prices and durations before launch. When Supabase is configured the
  * database catalogue is authoritative; this mirrors the seed.
  */
@@ -123,10 +123,10 @@ export const SAMPLE_CATALOGUE: Service[] = [
 ];
 
 export const BUSINESS = {
-  name: "Tiff Beauty Studio",
-  owner: "Tiff",
+  name: "Tiffe Beauty Studio",
+  owner: "Tiffe",
   tagline: "Hair & Makeup, composed.",
-  // Sample hours — confirm with Tiff.
+  // Sample hours — confirm with Tiffe.
   hours: { open: "09:00", close: "18:00", closedDays: [0] as number[], label: "Monday – Saturday, 9am – 6pm (sample hours)" },
   locationLabel: "Studio location to be confirmed",
   depositPercent: 30,

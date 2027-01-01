@@ -9,7 +9,7 @@ export default function HomePage() {
       <section className="hero">
         <div className="wrap">
           <div>
-            <p className="eyebrow">Hair · Makeup · By Tiff</p>
+            <p className="eyebrow">Hair · Makeup · By Tiffe</p>
             <h1>Beauty, <em>composed</em> — never rushed.</h1>
             <p className="lede">
               A studio for hair and makeup that looks like you on your best day.
@@ -26,8 +26,8 @@ export default function HomePage() {
               <div><strong>Hair + Makeup</strong><span>booked together, one visit</span></div>
             </div>
           </div>
-          <PhotoPanel variant="makeup" word="Tiff"
-            caption="Portfolio photography of Tiff's work will live here — no stock images, only her real clients and craft." />
+          <PhotoPanel variant="makeup" word="Tiffe"
+            caption="Portfolio photography of Tiffe's work will live here — no stock images, only her real clients and craft." />
         </div>
       </section>
 

@@ -2,25 +2,16 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isDemoMode } from "@/lib/mode";
 import { demoAdminState, cancelDemoBooking, rescheduleDemoBooking, updateDemoService, addDemoBlock, flushDemoNotifications } from "@/features/demo/store";
-import { createServiceClient, createAnonClient } from "@/lib/supabase";
+import { createServiceClient } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-auth";
 export const runtime = "nodejs";
 
 /**
- * Admin API. Demo mode: clearly-labelled demo data, no real records.
- * Live mode: requires a Supabase Auth access token (Bearer) whose profile
- * role is owner/staff — hiding the URL is never the security.
+ * Admin API. Authorization is enforced server-side on every request via
+ * requireAdmin (Supabase Auth + owner/staff role live; login-gated demo
+ * cookie in explicit non-production demo mode; rejected when production
+ * setup is missing). Hiding the URL is never the security.
  */
-async function requireAdmin(request: Request): Promise<boolean> {
-  if (isDemoMode()) return true;
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return false;
-  const anon = createAnonClient();
-  const { data: userData } = await anon.auth.getUser(token);
-  if (!userData.user) return false;
-  const supabase = createServiceClient();
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userData.user.id).single();
-  return profile?.role === "owner" || profile?.role === "staff";
-}
 
 export async function GET(request: Request) {
   if (!(await requireAdmin(request))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
