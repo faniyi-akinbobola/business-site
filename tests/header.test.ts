@@ -47,6 +47,24 @@ describe("site header", () => {
     expect(existsSync("src/app/booking-policy/page.tsx")).toBe(true);
   });
 
+  it("footer is full-bleed, no rounded inset panel", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    expect(css).toMatch(/\.site-footer \{[^}]*background:/);
+    expect(css).not.toMatch(/\.footer-panel \{[^}]*border-radius/);
+    expect(css).not.toMatch(/\.footer-panel \{[^}]*background:/);
+  });
+
+  it("combined booking is a CTA band, not an arrow text link", () => {
+    const category = readFileSync("src/app/services/[category]/page.tsx", "utf8");
+    const services = readFileSync("src/app/services/page.tsx", "utf8");
+    for (const page of [category, services]) {
+      expect(page).toContain("cta-band combined-cta");
+      expect(page).toContain("Hair and Makeup, one appointment.");
+      expect(page).toContain('className="btn btn-primary">Book Hair + Makeup</Link>');
+      expect(page).not.toContain("together →");
+    }
+  });
+
   it("no public admin links in the header", () => {
     expect(header).not.toContain("/admin");
   });

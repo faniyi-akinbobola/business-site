@@ -56,10 +56,19 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           <div className="policy-grid">
             <div className="policy-card"><h3>Deposit</h3><p className="muted">{BUSINESS.depositPercent}% via Paystack (card, bank transfer or USSD) secures your slot. The balance is due on the day.</p></div>
             <div className="policy-card"><h3>Cancellation</h3><p className="muted">{BUSINESS.cancellation}</p></div>
-            <div className="policy-card"><h3>Combine &amp; save a trip</h3><p className="muted">Add {CATEGORIES[other].name} to the same visit, combined time and one deposit, calculated for you.</p>
-              <p><Link href="/book">Book Hair + Makeup together →</Link></p></div>
             <div className="policy-card"><h3>Hours</h3><p className="muted">{BUSINESS.hours.label}. {BUSINESS.locationLabel}.</p></div>
           </div>
+
+          <Reveal>
+            <div className="cta-band combined-cta">
+              <div>
+                <p className="eyebrow">One visit, both crafts</p>
+                <h2>Hair and Makeup, one appointment.</h2>
+                <p>Add {CATEGORIES[other].name} to the same visit. Combined duration, combined price and one deposit, calculated for you.</p>
+              </div>
+              <Link href="/book" className="btn btn-primary">Book Hair + Makeup</Link>
+            </div>
+          </Reveal>
         </div>
       </section>
     </PageShell>

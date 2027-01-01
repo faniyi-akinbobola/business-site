@@ -41,9 +41,12 @@ export default function ServicesPage() {
             })}
           </div>
           <Reveal>
-            <div className="cta-band" style={{ marginTop: "2.5rem" }}>
-              <h2>Want both?</h2>
-              <p style={{ color: "var(--pearl-soft)" }}>Book Hair + Makeup together, one visit, one combined duration, one deposit.</p>
+            <div className="cta-band combined-cta">
+              <div>
+                <p className="eyebrow">One visit, both crafts</p>
+                <h2>Hair and Makeup, one appointment.</h2>
+                <p>Book both together in a single visit, with one combined duration and one deposit.</p>
+              </div>
               <Link href="/book" className="btn btn-primary">Book Hair + Makeup</Link>
             </div>
           </Reveal>
