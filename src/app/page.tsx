@@ -89,6 +89,12 @@ export default function HomePage() {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <Reveal>
+            <figure className="verse">
+              <blockquote>&ldquo;Whatever you do, work at it with all your heart, as working for the Lord.&rdquo;</blockquote>
+              <figcaption>Colossians 3:23</figcaption>
+            </figure>
+          </Reveal>
+          <Reveal>
             <div className="cta-band">
               <p className="eyebrow">Your chair is waiting</p>
               <h2>Book Hair, Makeup, or the full transformation.</h2>

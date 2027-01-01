@@ -392,3 +392,29 @@ a { color: inherit; }
   .agenda-list li { flex-wrap: wrap; gap: .5rem 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .admin-nav a, .admin-nav-foot a, .admin-nav-foot button { transition: none; } }
+
+/* Admin tables become stacked cards on mobile: no crushed columns, no cutoff */
+@media (max-width: 720px) {
+  .table-scroll { overflow-x: visible; }
+  .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: 100%; }
+  .admin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .admin-table tr { border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1rem; margin-bottom: .9rem; background: var(--paper, #fff); }
+  .admin-table td { display: block; padding: .5rem 0; border-bottom: 1px dashed var(--line); text-align: left; overflow-wrap: anywhere; }
+  .admin-table td:last-child { border-bottom: 0; }
+  .admin-table td::before { content: attr(data-label); display: block; margin-bottom: .25rem; text-align: left;
+    text-transform: uppercase; letter-spacing: .08em; font-size: .68rem; font-weight: 800; color: var(--muted); padding-top: .2rem; }
+  .admin-table td.cell-actions { text-align: left; }
+  .admin-table td.cell-actions .small-btn { margin-top: .55rem; }
+  .admin-table td.cell-actions .admin-input, .admin-table td.cell-actions .small-btn { width: 100%; margin-right: 0; min-height: 44px; }
+  .admin-table .price-input { width: 8.5rem; text-align: right; }
+}
+
+/* Bible verse signature line: quiet, italic serif */
+.verse { margin: 0 auto 2.5rem; max-width: 34rem; text-align: center; }
+.verse blockquote { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.18rem; line-height: 1.55; color: var(--espresso, #241b16); }
+.verse figcaption { margin-top: .55rem; font-size: .72rem; letter-spacing: .28em; text-transform: uppercase; font-weight: 800; color: var(--bronze); }
+.verse-left { margin: 1.4rem 0 0; text-align: left; }
+@media (max-width: 720px) {
+  .admin-table td.row-actions { display: block; }
+  .admin-table td.row-actions .small-btn { display: block; width: 100%; }
+}

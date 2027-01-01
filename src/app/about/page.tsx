@@ -30,6 +30,10 @@ export default function AboutPage() {
               word="Tiffe"
               caption="A portrait of Tiffe will live here. Placeholder only, no stock imagery."
             />
+            <figure className="verse verse-left">
+              <blockquote>&ldquo;Whatever you do, work at it with all your heart, as working for the Lord.&rdquo;</blockquote>
+              <figcaption>Colossians 3:23</figcaption>
+            </figure>
           </Reveal>
           <Reveal delay={120}>
             <div className="about-copy">

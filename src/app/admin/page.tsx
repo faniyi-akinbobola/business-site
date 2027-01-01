@@ -156,12 +156,12 @@ export default function AdminPage() {
                 <tbody>
                   {bookings.map((b) => (
                     <tr key={b.reference}>
-                      <td>{label(b.startsAt ?? b.starts_at)}<br /><span className="muted">{b.reference}</span></td>
-                      <td>{b.customer?.name ?? b.customers?.full_name}<br /><span className="muted">{b.customer?.email ?? b.customers?.email_normalized}<br />{b.customer?.phone ?? b.customers?.phone_normalized}</span></td>
-                      <td>{(b.items?.map((i) => i.name) ?? b.booking_items?.map((i) => i.service_name) ?? []).join(" + ")}</td>
-                      <td><span className={`status ${b.status}`}>{b.status.replaceAll("_", " ")}</span></td>
-                      <td>{formatNaira(b.depositDueKobo ?? b.deposit_due_kobo ?? 0)} / {formatNaira(b.balanceKobo ?? ((b.subtotal_kobo ?? 0) - (b.deposit_due_kobo ?? 0)))}</td>
-                      <td>
+                      <td data-label="When">{label(b.startsAt ?? b.starts_at)}<br /><span className="muted">{b.reference}</span></td>
+                      <td data-label="Customer">{b.customer?.name ?? b.customers?.full_name}<br /><span className="muted">{b.customer?.email ?? b.customers?.email_normalized}<br />{b.customer?.phone ?? b.customers?.phone_normalized}</span></td>
+                      <td data-label="Services">{(b.items?.map((i) => i.name) ?? b.booking_items?.map((i) => i.service_name) ?? []).join(" + ")}</td>
+                      <td data-label="Status"><span className={`status ${b.status}`}>{b.status.replaceAll("_", " ")}</span></td>
+                      <td data-label="Deposit / balance">{formatNaira(b.depositDueKobo ?? b.deposit_due_kobo ?? 0)} / {formatNaira(b.balanceKobo ?? ((b.subtotal_kobo ?? 0) - (b.deposit_due_kobo ?? 0)))}</td>
+                      <td data-label="Actions" className="cell-actions">
                         {b.status !== "cancelled" && b.status !== "expired" && (
                           <>
                             <input type="datetime-local" aria-label={`New time for ${b.reference}`}
@@ -236,16 +236,16 @@ export default function AdminPage() {
                   const depValue = s.depositValue ?? s.deposit_value ?? 30;
                   return (
                     <tr key={s.slug} className={active ? "" : "row-inactive"}>
-                      <td><strong>{s.name}</strong>{s.description && <><br /><span className="muted">{s.description}</span></>}</td>
-                      <td style={{ textTransform: "capitalize" }}>{s.category ?? ""}</td>
-                      <td>{s.durationMinutes ?? s.duration_minutes} min</td>
-                      <td>{depType === "fixed" ? formatNaira(depValue) : `${depValue}%`}</td>
-                      <td><input type="number" min="1" aria-label={`Price for ${s.name}`}
+                      <td data-label="Service"><strong>{s.name}</strong>{s.description && <><br /><span className="muted">{s.description}</span></>}</td>
+                      <td data-label="Category" style={{ textTransform: "capitalize" }}>{s.category ?? ""}</td>
+                      <td data-label="Duration">{s.durationMinutes ?? s.duration_minutes} min</td>
+                      <td data-label="Deposit">{depType === "fixed" ? formatNaira(depValue) : `${depValue}%`}</td>
+                      <td data-label="Price (₦)"><input type="number" min="1" aria-label={`Price for ${s.name}`}
                         value={prices[s.slug] ?? String(price / 100)}
                         onChange={(e) => setPrices({ ...prices, [s.slug]: e.target.value })}
                         className="admin-input price-input" /></td>
-                      <td><span className={`status ${active ? "confirmed" : "expired"}`}>{active ? "active" : "inactive"}</span></td>
-                      <td className="row-actions">
+                      <td data-label="Status"><span className={`status ${active ? "confirmed" : "expired"}`}>{active ? "active" : "inactive"}</span></td>
+                      <td data-label="Actions" className="row-actions cell-actions">
                         <button type="button" className="small-btn"
                           onClick={() => void act({ action: "update_service_price", slug: s.slug, priceKobo: Math.round(Number(prices[s.slug] ?? price / 100) * 100) }, `Updated ${s.name} price.`)}>
                           Save price</button>
@@ -284,8 +284,8 @@ export default function AdminPage() {
                 <tbody>
                   {state.notifications.map((n) => (
                     <tr key={String(n.id)}>
-                      <td>{n.template.replaceAll("_", " ")}</td><td>{n.recipient}</td>
-                      <td>{n.subject ?? ""}</td><td><span className={`status ${n.status}`}>{n.status}</span></td>
+                      <td data-label="Template">{n.template.replaceAll("_", " ")}</td><td data-label="To">{n.recipient}</td>
+                      <td data-label="Subject">{n.subject ?? ""}</td><td data-label="Status"><span className={`status ${n.status}`}>{n.status}</span></td>
                     </tr>
                   ))}
                 </tbody>
