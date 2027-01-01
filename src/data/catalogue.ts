@@ -26,6 +26,7 @@ export interface Service {
   cleanupBufferMinutes: number;
   depositType: "percentage" | "fixed";
   depositValue: number;
+  isActive?: boolean;
   addOns: AddOn[];
 }
 

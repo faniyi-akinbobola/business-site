@@ -14,6 +14,7 @@ import { priceBooking } from "@/features/booking/pricing";
 import { validateCustomerIdentifiers, HOLD_LIMITS } from "@/features/booking/holds";
 import { renderNotification, type NotificationTemplate } from "@/features/notifications/templates";
 import { sendNotification } from "@/features/notifications/sender";
+import { uniqueServiceSlug, type CreateServiceInput } from "@/features/admin/service-input";
 import { bookingWindowDays, isDateWithinBookingWindow, lagosDateString } from "@/features/booking/window";
 
 export type BookingStatus = "held" | "confirmed" | "expired" | "cancelled" | "completed" | "recovery_pending";
@@ -74,11 +75,32 @@ function store(): Store {
 }
 export function resetDemoStore() { g.__demoStore = undefined; return store(); }
 
-export const demoServices = () => store().services;
+export const demoServices = () => store().services.filter((s) => s.isActive !== false);
+export const demoAllServices = () => store().services;
 export function updateDemoService(slug: string, priceKobo: number) {
   const s = store().services.find((x) => x.slug === slug);
   if (!s) throw new Error("service_not_found");
   s.priceKobo = priceKobo; return s;
+}
+export function createDemoService(input: CreateServiceInput) {
+  const st = store();
+  const service: Service = {
+    slug: uniqueServiceSlug(input.name, st.services.map((s) => s.slug)),
+    category: input.category, name: input.name.trim(),
+    tagline: input.category === "hair" ? "New in the studio" : "New in the studio",
+    description: input.description || "Details to be confirmed by Tiffe.",
+    includes: [], priceKobo: input.priceKobo, durationMinutes: input.durationMinutes,
+    prepBufferMinutes: 0, cleanupBufferMinutes: 15,
+    depositType: input.depositType, depositValue: input.depositValue,
+    isActive: input.isActive, addOns: [],
+  };
+  st.services.push(service);
+  return service;
+}
+export function setDemoServiceActive(slug: string, isActive: boolean) {
+  const s = store().services.find((x) => x.slug === slug);
+  if (!s) throw new Error("service_not_found");
+  s.isActive = isActive; return s;
 }
 
 const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: number) => aStart < bEnd && bStart < aEnd;
@@ -178,7 +200,7 @@ export function createDemoHold(input: CreateHoldInput, opts: { now?: Date; holdM
   if (expired.filter((a) => a.phone === ids.phone).length >= HOLD_LIMITS.expiredUnpaidCooldownThreshold) throw new Error("hold_cooldown_phone");
 
   const priced = input.items.map((item) => {
-    const svc = st.services.find((s) => s.slug === item.slug);
+    const svc = st.services.find((s) => s.slug === item.slug && s.isActive !== false);
     if (!svc) throw new Error("service_not_available");
     const addOns = (item.addOnSlugs ?? []).map((slug) => {
       const a = svc.addOns.find((x) => x.slug === slug);

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isDemoMode } from "@/lib/mode";
-import { demoAdminState, cancelDemoBooking, rescheduleDemoBooking, updateDemoService, addDemoBlock, flushDemoNotifications } from "@/features/demo/store";
+import { demoAdminState, cancelDemoBooking, rescheduleDemoBooking, updateDemoService, createDemoService, setDemoServiceActive, addDemoBlock, flushDemoNotifications } from "@/features/demo/store";
+import { createServiceSchema, uniqueServiceSlug } from "@/features/admin/service-input";
 import { createServiceClient } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin-auth";
 export const runtime = "nodejs";
@@ -30,6 +31,8 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reschedule"), reference: z.string(), startsAt: z.string() }),
   z.object({ action: z.literal("update_service_price"), slug: z.string(), priceKobo: z.number().int().positive() }),
   z.object({ action: z.literal("add_block"), date: z.string(), reason: z.string().max(120).default("Unavailable") }),
+  z.object({ action: z.literal("create_service"), service: createServiceSchema }),
+  z.object({ action: z.literal("set_service_active"), slug: z.string(), isActive: z.boolean() }),
 ]);
 export async function POST(request: Request) {
   if (!(await requireAdmin(request))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -42,6 +45,8 @@ export async function POST(request: Request) {
       if (a.action === "reschedule") await rescheduleDemoBooking(a.reference, a.startsAt);
       if (a.action === "update_service_price") updateDemoService(a.slug, a.priceKobo);
       if (a.action === "add_block") addDemoBlock(a.date, a.reason);
+      if (a.action === "create_service") createDemoService(a.service);
+      if (a.action === "set_service_active") setDemoServiceActive(a.slug, a.isActive);
       return NextResponse.json({ mode: "demo", ok: true, ...demoAdminState() });
     }
     const supabase = createServiceClient();
@@ -50,6 +55,21 @@ export async function POST(request: Request) {
       if (error) throw error;
     } else if (a.action === "update_service_price") {
       const { error } = await supabase.from("services").update({ price_kobo: a.priceKobo }).eq("slug", a.slug);
+      if (error) throw error;
+    } else if (a.action === "create_service") {
+      const { data: cat, error: catErr } = await supabase.from("service_categories").select("id").eq("slug", a.service.category).single();
+      if (catErr || !cat) throw new Error("category_not_found");
+      const { data: existing } = await supabase.from("services").select("slug");
+      const slug = uniqueServiceSlug(a.service.name, (existing ?? []).map((s: { slug: string }) => s.slug));
+      const { error } = await supabase.from("services").insert({
+        category_id: cat.id, slug, name: a.service.name, description: a.service.description || null,
+        price_kobo: a.service.priceKobo, duration_minutes: a.service.durationMinutes,
+        cleanup_buffer_minutes: 15, deposit_type: a.service.depositType,
+        deposit_value: a.service.depositValue, is_active: a.service.isActive,
+      });
+      if (error) throw error;
+    } else if (a.action === "set_service_active") {
+      const { error } = await supabase.from("services").update({ is_active: a.isActive }).eq("slug", a.slug);
       if (error) throw error;
     } else {
       return NextResponse.json({ error: "not_implemented_live_yet" }, { status: 501 });

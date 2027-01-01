@@ -2,6 +2,10 @@ import Link from "next/link";
 import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
 import { CATEGORIES, SAMPLE_CATALOGUE } from "@/data/catalogue";
+import { isDemoMode } from "@/lib/mode";
+import { demoServices } from "@/features/demo/store";
+
+export const dynamic = "force-dynamic";
 import { formatNaira } from "@/features/booking/pricing";
 
 export const metadata = { title: "Services | Tiffe Beauty Studio" };
@@ -20,7 +24,7 @@ export default function ServicesPage() {
         <div className="wrap">
           <div className="split-banners">
             {(["hair", "makeup"] as const).map((cat, i) => {
-              const services = SAMPLE_CATALOGUE.filter((s) => s.category === cat);
+              const services = (isDemoMode() ? demoServices() : SAMPLE_CATALOGUE).filter((s) => s.category === cat);
               const from = Math.min(...services.map((s) => s.priceKobo));
               return (
                 <Reveal key={cat} delay={i * 120}>
