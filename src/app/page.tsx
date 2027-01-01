@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
+import Verse from "@/components/Verse";
 import { BUSINESS } from "@/data/catalogue";
 
 export default function HomePage() {
@@ -89,10 +90,7 @@ export default function HomePage() {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <Reveal>
-            <figure className="verse">
-              <blockquote>&ldquo;Whatever you do, work at it with all your heart, as working for the Lord.&rdquo;</blockquote>
-              <figcaption>Colossians 3:23</figcaption>
-            </figure>
+            <Verse />
           </Reveal>
           <Reveal>
             <div className="cta-band">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AdminShell, { AdminIcons } from "@/components/admin/AdminShell";
 import { formatNaira } from "@/features/booking/pricing";
+import { pageNumbers, paginate } from "@/features/admin/pagination";
 
 interface AdminBooking {
   reference: string; status: string; startsAt?: string; starts_at?: string;
@@ -33,6 +34,27 @@ function greeting() {
 }
 const serviceActive = (s: AdminService) => (s.isActive ?? s.is_active) !== false;
 
+function Pagination({ page, pageCount, from, to, total, label, onPage }: {
+  page: number; pageCount: number; from: number; to: number; total: number;
+  label: string; onPage: (p: number) => void;
+}) {
+  if (total === 0) return null;
+  return (
+    <nav className="pagination" aria-label={`${label} pagination`}>
+      <span className="pagination-info">Showing {from} to {to} of {total}</span>
+      <span className="pagination-controls">
+        <button type="button" className="small-btn" disabled={page <= 1} onClick={() => onPage(page - 1)}>Prev</button>
+        {pageNumbers(page, pageCount).map((n, i) =>
+          n === "…" ? <span key={`gap-${i}`} className="pagination-gap" aria-hidden="true">…</span> : (
+            <button key={n} type="button" className={`small-btn${n === page ? " is-current" : ""}`}
+              aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}>{n}</button>
+          ))}
+        <button type="button" className="small-btn" disabled={page >= pageCount} onClick={() => onPage(page + 1)}>Next</button>
+      </span>
+    </nav>
+  );
+}
+
 export default function AdminPage() {
   const router = useRouter();
   const [state, setState] = useState<AdminState | null>(null);
@@ -44,6 +66,10 @@ export default function AdminPage() {
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState({ name: "", category: "hair", description: "", duration: "90", price: "", depositType: "percentage", depositValue: "30", isActive: true });
   const [formError, setFormError] = useState("");
+  const [bookingPage, setBookingPage] = useState(1);
+  const [bookingStatus, setBookingStatus] = useState("all");
+  const [servicePage, setServicePage] = useState(1);
+  const [serviceCategory, setServiceCategory] = useState("all");
 
   const headers = useCallback((): Record<string, string> => {
     const token = sessionStorage.getItem("adminAccessToken");
@@ -103,6 +129,12 @@ export default function AdminPage() {
   const agenda = confirmed.filter((b) => lagosDay(new Date(b.startsAt ?? b.starts_at ?? "")) === today);
   const upcoming = confirmed.filter((b) => +new Date(b.startsAt ?? b.starts_at ?? 0) > Date.now()).slice(0, 3);
   const todayLabel = new Date().toLocaleDateString("en-NG", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const bookingStatuses = [...new Set(bookings.map((b) => b.status))];
+  const filteredBookings = bookingStatus === "all" ? bookings : bookings.filter((b) => b.status === bookingStatus);
+  const bookingList = paginate(filteredBookings, bookingPage);
+  const allServices = state?.services ?? [];
+  const filteredServices = serviceCategory === "all" ? allServices : allServices.filter((s) => (s.category ?? "") === serviceCategory);
+  const serviceList = paginate(filteredServices, servicePage);
 
   return (
     <AdminShell demo={demo}>
@@ -149,12 +181,22 @@ export default function AdminPage() {
       {state && (
         <div className="stack">
           <section id="bookings" className="panel admin-section" aria-labelledby="admin-bookings">
-            <h2 id="admin-bookings">Bookings</h2>
-            {bookings.length === 0 ? <p className="empty-note">{AdminIcons.bookings}<span>No bookings yet. Share your booking link and the first deposit will appear here, confirmed and paid.</span></p> : (
+            <div className="panel-head">
+              <h2 id="admin-bookings">Bookings</h2>
+              <label className="filter-field">Status
+                <select value={bookingStatus} onChange={(e) => { setBookingStatus(e.target.value); setBookingPage(1); }}>
+                  <option value="all">All bookings</option>
+                  {bookingStatuses.map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
+                </select>
+              </label>
+            </div>
+            {filteredBookings.length === 0 ? <p className="empty-note">{AdminIcons.bookings}<span>{bookings.length === 0 ? "No bookings yet. Share your booking link and the first deposit will appear here, confirmed and paid." : "No bookings with this status."}</span></p> : (
+              <>
+              
               <div className="table-scroll"><table className="admin-table">
                 <thead><tr><th>When</th><th>Customer</th><th>Services</th><th>Status</th><th>Deposit / balance</th><th>Actions</th></tr></thead>
                 <tbody>
-                  {bookings.map((b) => (
+                  {bookingList.items.map((b) => (
                     <tr key={b.reference}>
                       <td data-label="When">{label(b.startsAt ?? b.starts_at)}<br /><span className="muted">{b.reference}</span></td>
                       <td data-label="Customer">{b.customer?.name ?? b.customers?.full_name}<br /><span className="muted">{b.customer?.email ?? b.customers?.email_normalized}<br />{b.customer?.phone ?? b.customers?.phone_normalized}</span></td>
@@ -183,14 +225,25 @@ export default function AdminPage() {
                   ))}
                 </tbody>
               </table></div>
+              <Pagination {...bookingList} label="Bookings" onPage={setBookingPage} />
+              </>
             )}
           </section>
 
           <section id="services" className="panel admin-section" aria-labelledby="admin-services">
             <div className="panel-head">
               <h2 id="admin-services">Services &amp; pricing {demo && <span className="chip">sample menu</span>}</h2>
-              <button type="button" className="btn btn-primary admin-add-btn" aria-expanded={showAdd}
-                onClick={() => setShowAdd(!showAdd)}>{showAdd ? "Close form" : "+ Add new service"}</button>
+              <span className="panel-head-actions">
+                <label className="filter-field">Category
+                  <select value={serviceCategory} onChange={(e) => { setServiceCategory(e.target.value); setServicePage(1); }}>
+                    <option value="all">All services</option>
+                    <option value="hair">Hair</option>
+                    <option value="makeup">Makeup</option>
+                  </select>
+                </label>
+                <button type="button" className="btn btn-primary admin-add-btn" aria-expanded={showAdd}
+                  onClick={() => setShowAdd(!showAdd)}>{showAdd ? "Close form" : "+ Add new service"}</button>
+              </span>
             </div>
             {showAdd && (
               <form className="add-service-form" onSubmit={addService} noValidate>
@@ -229,7 +282,7 @@ export default function AdminPage() {
             <div className="table-scroll"><table className="admin-table">
               <thead><tr><th>Service</th><th>Category</th><th>Duration</th><th>Deposit</th><th>Price (₦)</th><th>Status</th><th></th></tr></thead>
               <tbody>
-                {state.services.map((s) => {
+                {serviceList.items.map((s) => {
                   const price = s.priceKobo ?? s.price_kobo ?? 0;
                   const active = serviceActive(s);
                   const depType = s.depositType ?? s.deposit_type ?? "percentage";
@@ -258,6 +311,7 @@ export default function AdminPage() {
                 })}
               </tbody>
             </table></div>
+            <Pagination {...serviceList} label="Services" onPage={setServicePage} />
             <p className="muted" style={{ fontSize: ".88rem" }}>Price changes and deactivation apply to new bookings only, existing bookings keep their snapshot.</p>
           </section>
 
