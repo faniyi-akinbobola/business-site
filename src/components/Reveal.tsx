@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
  *  after JS arms it, so no-JS / failed-JS never leaves a blank page.
  *  Disabled under prefers-reduced-motion. */
 export default function Reveal({ children, delay = 0, variant = "rise" }: {
-  children: ReactNode; delay?: number; variant?: "rise" | "scale";
+  children: ReactNode; delay?: number; variant?: "rise" | "scale" | "image";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -22,7 +22,7 @@ export default function Reveal({ children, delay = 0, variant = "rise" }: {
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={ref} className={`reveal${variant === "scale" ? " reveal-scale" : ""}`}
+    <div ref={ref} className={`reveal${variant === "rise" ? "" : ` reveal-${variant}`}`}
       style={{ transitionDelay: `${delay}ms` }}>{children}</div>
   );
 }

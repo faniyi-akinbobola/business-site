@@ -22,4 +22,29 @@ describe("animation pass", () => {
     expect(read("src/app/page.tsx")).toContain("<HeroSlider />");
     expect(read("src/components/HeroSlider.tsx")).toContain("SAMPLE_LABEL");
   });
+  it("premium pass adds Ken Burns, image reveals and desktop-only parallax", () => {
+    const hero = read("src/components/HeroSlider.tsx");
+    expect(hero).toContain("6800");
+    expect(hero).toContain("visibilitychange");
+    expect(hero).toContain("IntersectionObserver");
+    expect(css).toContain("@keyframes ken-burns");
+    expect(css).toContain(".reveal-image.armed:not(.in)");
+    expect(read("src/components/Reveal.tsx")).toContain('"image"');
+    expect(read("src/components/Parallax.tsx")).toContain("min-width: 900px");
+    expect(read("src/components/Parallax.tsx")).toContain("prefers-reduced-motion");
+    expect(css).toContain(".parallax-frame .photo-panel-img");
+  });
+  it("motion is consistent across services, category, about and gallery", () => {
+    expect(read("src/app/services/page.tsx")).toContain("<BannerCard");
+    expect(read("src/app/services/[category]/page.tsx")).toContain('variant="image"');
+    expect(read("src/app/services/[category]/page.tsx")).toContain("<Parallax>");
+    expect(read("src/app/about/page.tsx")).toContain("<Parallax");
+    expect(read("src/components/GalleryLightbox.tsx")).toContain('variant="image"');
+    expect(read("src/components/GalleryLightbox.tsx")).toContain("key={filter}");
+  });
+  it("reduced motion disables the premium effects", () => {
+    expect(css).toContain(".hero-slide.is-active { animation: none; }");
+    expect(css).toContain(".reveal-image, .reveal-image.armed:not(.in), .reveal-image.in");
+    expect(css).toContain(".parallax-frame .photo-panel-img { transform: none;");
+  });
 });

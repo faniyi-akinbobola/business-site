@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
 import ServiceCard from "@/components/ServiceCard";
+import Parallax from "@/components/Parallax";
 import { CATEGORIES, SAMPLE_CATALOGUE, BUSINESS, type CategorySlug } from "@/data/catalogue";
 import { isDemoMode } from "@/lib/mode";
 import { demoServices } from "@/features/demo/store";
@@ -43,11 +44,15 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
             <strong>Sample menu:</strong> services, prices and durations below are placeholders while Tiffe finalises her
             real menu and portfolio photos. Booking, deposits and availability work exactly as they will at launch.
           </div>
-          <div style={{ marginBottom: "2.5rem" }}>
-            <PhotoPanel variant={cat} word={CATEGORIES[cat].name}
-              image={cat === "hair" ? SAMPLE_IMAGES.hairBraids : SAMPLE_IMAGES.makeupBridal}
-              imageAlt={cat === "hair" ? "Sample image of long knotless braids" : "Sample image of a bridal makeup look"} />
-          </div>
+          <Reveal variant="image">
+            <div style={{ marginBottom: "2.5rem" }}>
+              <Parallax>
+                <PhotoPanel variant={cat} word={CATEGORIES[cat].name}
+                  image={cat === "hair" ? SAMPLE_IMAGES.hairBraids : SAMPLE_IMAGES.makeupBridal}
+                  imageAlt={cat === "hair" ? "Sample image of long knotless braids" : "Sample image of a bridal makeup look"} />
+              </Parallax>
+            </div>
+          </Reveal>
           <div className="service-grid">
             {services.map((s, i) => <Reveal key={s.slug} delay={i * 80}><ServiceCard service={s} /></Reveal>)}
           </div>

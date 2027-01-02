@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
+import BannerCard from "@/components/BannerCard";
 import { CATEGORIES, SAMPLE_CATALOGUE } from "@/data/catalogue";
 import { isDemoMode } from "@/lib/mode";
 import { demoServices } from "@/features/demo/store";
@@ -29,7 +30,7 @@ export default function ServicesPage() {
               const from = Math.min(...services.map((s) => s.priceKobo));
               return (
                 <Reveal key={cat} delay={i * 120}>
-                  <Link href={`/services/${cat}`} className="banner-card" aria-label={`Explore ${CATEGORIES[cat].name} services`}>
+                  <BannerCard href={`/services/${cat}`} label={`Explore ${CATEGORIES[cat].name} services`}>
                     <PhotoPanel variant={cat} word={CATEGORIES[cat].name}
                       image={cat === "hair" ? SAMPLE_IMAGES.hairBraids : SAMPLE_IMAGES.makeupBridal}
                       imageAlt={cat === "hair" ? "Sample image of long knotless braids" : "Sample image of a bridal makeup look"}
@@ -42,7 +43,7 @@ export default function ServicesPage() {
                         <span className="btn btn-primary">View {CATEGORIES[cat].name} menu</span>
                       </div>
                     </div>
-                  </Link>
+                  </BannerCard>
                 </Reveal>
               );
             })}

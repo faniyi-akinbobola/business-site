@@ -116,9 +116,9 @@ export default function GalleryLightbox() {
         ))}
       </div>
 
-      <div className="gallery-grid">
+      <div className="gallery-grid" key={filter}>
         {items.map((item, i) => (
-          <Reveal key={item.word} delay={(i % 3) * 100}>
+          <Reveal key={item.word} delay={(i % 3) * 90} variant="image">
             <figure className="gallery-item">
               <button
                 type="button"

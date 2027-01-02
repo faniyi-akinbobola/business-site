@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
 import Verse from "@/components/Verse";
+import Parallax from "@/components/Parallax";
 import { BUSINESS } from "@/data/catalogue";
 import { SAMPLE_IMAGES } from "@/data/sample-images";
 
@@ -26,7 +27,7 @@ export default function AboutPage() {
 
       <section className="section">
         <div className="wrap about-grid">
-          <Reveal>
+          <Reveal variant="image">
             <PhotoPanel
               variant="makeup"
               word="Tiffe"
@@ -35,13 +36,15 @@ export default function AboutPage() {
               caption="A portrait of Tiffe will live here soon."
             />
             <div style={{ marginTop: "1.4rem" }}>
-              <PhotoPanel
-                variant="hair"
-                word="Studio"
-                image={SAMPLE_IMAGES.studio}
-                imageAlt="Sample image of a beauty studio interior"
-                caption="Inside the studio."
-              />
+              <Parallax strength={14}>
+                <PhotoPanel
+                  variant="hair"
+                  word="Studio"
+                  image={SAMPLE_IMAGES.studio}
+                  imageAlt="Sample image of a beauty studio interior"
+                  caption="Inside the studio."
+                />
+              </Parallax>
             </div>
             <Verse align="left" />
           </Reveal>
