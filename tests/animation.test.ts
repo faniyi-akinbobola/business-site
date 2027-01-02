@@ -18,7 +18,8 @@ describe("animation pass", () => {
     expect(read("src/app/template.tsx")).toContain("page-transition");
     expect(read("src/components/booking/BookingFlow.tsx")).toContain("step-panel");
   });
-  it("no placeholder hero slider", () => {
-    expect(read("src/app/page.tsx")).not.toMatch(/slider|carousel/i);
+  it("hero slider uses labelled sample imagery only", () => {
+    expect(read("src/app/page.tsx")).toContain("<HeroSlider />");
+    expect(read("src/components/HeroSlider.tsx")).toContain("SAMPLE_LABEL");
   });
 });

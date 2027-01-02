@@ -3,6 +3,7 @@ import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
 import Verse from "@/components/Verse";
 import { BUSINESS } from "@/data/catalogue";
+import { SAMPLE_IMAGES } from "@/data/sample-images";
 
 export const metadata = {
   title: "About | Tiffe Beauty Studio",
@@ -29,8 +30,19 @@ export default function AboutPage() {
             <PhotoPanel
               variant="makeup"
               word="Tiffe"
-              caption="A portrait of Tiffe will live here. Placeholder only, no stock imagery."
+              image={SAMPLE_IMAGES.heroGlam}
+              imageAlt="Sample image of a soft glam makeup look"
+              caption="A portrait of Tiffe will live here soon."
             />
+            <div style={{ marginTop: "1.4rem" }}>
+              <PhotoPanel
+                variant="hair"
+                word="Studio"
+                image={SAMPLE_IMAGES.studio}
+                imageAlt="Sample image of a beauty studio interior"
+                caption="The studio, sample interior imagery for now."
+              />
+            </div>
             <Verse align="left" />
           </Reveal>
           <Reveal delay={120}>

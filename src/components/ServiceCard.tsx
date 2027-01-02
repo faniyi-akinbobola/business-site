@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Service } from "@/data/catalogue";
 import { formatNaira, priceBooking } from "@/features/booking/pricing";
 import Money from "@/components/Money";
+import { SAMPLE_LABEL, isSampleImage } from "@/data/sample-images";
 
 export const durationLabel = (mins: number) =>
   mins >= 60 ? `${Math.floor(mins / 60)}h${mins % 60 ? ` ${mins % 60}m` : ""}` : `${mins} min`;
@@ -14,8 +15,13 @@ export default function ServiceCard({ service }: { service: Service }) {
   return (
     <article className="service-card">
       {service.imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="service-card-img" src={service.imageUrl} alt={`${service.name} by Tiffe`} loading="lazy" />
+        <span className="service-card-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="service-card-img" src={service.imageUrl}
+            alt={isSampleImage(service.imageUrl) ? `Sample image for ${service.name}` : `${service.name} by Tiffe`}
+            loading="lazy" />
+          {isSampleImage(service.imageUrl) ? <span className="sample-chip">{SAMPLE_LABEL}</span> : null}
+        </span>
       ) : (
         <div className="service-card-img is-placeholder" role="img"
           aria-label={`Photo of ${service.name} by Tiffe coming soon`}>

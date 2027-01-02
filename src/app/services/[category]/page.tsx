@@ -6,6 +6,7 @@ import ServiceCard from "@/components/ServiceCard";
 import { CATEGORIES, SAMPLE_CATALOGUE, BUSINESS, type CategorySlug } from "@/data/catalogue";
 import { isDemoMode } from "@/lib/mode";
 import { demoServices } from "@/features/demo/store";
+import { SAMPLE_IMAGES } from "@/data/sample-images";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           </div>
           <div style={{ marginBottom: "2.5rem" }}>
             <PhotoPanel variant={cat} word={CATEGORIES[cat].name}
-              caption={`Tiffe's ${CATEGORIES[cat].name.toLowerCase()} portfolio will appear here, real client work only, never stock presented as hers.`} />
+              image={cat === "hair" ? SAMPLE_IMAGES.hairBraids : SAMPLE_IMAGES.makeupBridal}
+              imageAlt={cat === "hair" ? "Sample image of long knotless braids" : "Sample image of a bridal makeup look"} />
           </div>
           <div className="service-grid">
             {services.map((s, i) => <Reveal key={s.slug} delay={i * 80}><ServiceCard service={s} /></Reveal>)}

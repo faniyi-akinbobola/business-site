@@ -4,6 +4,8 @@ import Reveal from "@/components/Reveal";
 import Verse from "@/components/Verse";
 import Marquee from "@/components/Marquee";
 import BannerCard from "@/components/BannerCard";
+import HeroSlider from "@/components/HeroSlider";
+import { SAMPLE_IMAGES } from "@/data/sample-images";
 import { BUSINESS } from "@/data/catalogue";
 
 export default function HomePage() {
@@ -28,8 +30,7 @@ export default function HomePage() {
               <div><strong>Hair + Makeup</strong><span>booked together, one visit</span></div>
             </div>
           </div>
-          <PhotoPanel variant="makeup" word="Tiffe"
-            caption="Portfolio photography of Tiffe's work will live here, no stock images, only her real clients and craft." />
+          <HeroSlider />
         </div>
       </section>
 
@@ -45,7 +46,7 @@ export default function HomePage() {
           <div className="split-banners">
             <Reveal variant="scale">
               <BannerCard href="/services/hair" label="Explore Hair services">
-                <PhotoPanel variant="hair" word="Hair" />
+                <PhotoPanel variant="hair" word="Hair" image={SAMPLE_IMAGES.hairBraids} imageAlt="Sample image of long knotless braids" />
                 <div className="banner-body">
                   <h3>Hair</h3>
                   <p>Explore the hair menu, every service timed and priced before you commit.</p>
@@ -55,7 +56,7 @@ export default function HomePage() {
             </Reveal>
             <Reveal delay={120} variant="scale">
               <BannerCard href="/services/makeup" label="Explore Makeup services">
-                <PhotoPanel variant="makeup" word="Makeup" />
+                <PhotoPanel variant="makeup" word="Makeup" image={SAMPLE_IMAGES.makeupBridal} imageAlt="Sample image of a bridal makeup look" />
                 <div className="banner-body">
                   <h3>Makeup</h3>
                   <p>Explore the makeup menu, every look described, timed and priced upfront.</p>

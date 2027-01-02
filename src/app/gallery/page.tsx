@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
+import { SAMPLE_IMAGES, SAMPLE_LABEL } from "@/data/sample-images";
 
 export const metadata = {
   title: "Gallery | Tiffe Beauty Studio",
   description: "Portfolio gallery for Tiffe Beauty Studio hair and makeup work.",
 };
 
-const PLACEHOLDERS = [
-  { variant: "hair", word: "Braids", label: "Hair", caption: "Knotless braids by Tiffe. Portfolio photo coming soon." },
-  { variant: "makeup", word: "Soft Glam", label: "Makeup", caption: "Soft glam by Tiffe. Portfolio photo coming soon." },
-  { variant: "makeup", word: "Bridal", label: "Makeup", caption: "Bridal glam by Tiffe. Portfolio photo coming soon." },
-  { variant: "hair", word: "Silk Press", label: "Hair", caption: "Silk press by Tiffe. Portfolio photo coming soon." },
-  { variant: "hair", word: "Wig Install", label: "Hair", caption: "Wig install by Tiffe. Portfolio photo coming soon." },
-  { variant: "makeup", word: "Photoshoot", label: "Makeup", caption: "Photoshoot makeup by Tiffe. Portfolio photo coming soon." },
+const SAMPLE_GALLERY = [
+  { variant: "makeup", word: "Soft Glam", label: "Makeup", image: SAMPLE_IMAGES.heroGlam,
+    alt: "Sample image of a soft glam makeup look", caption: "Soft glam, sample imagery." },
+  { variant: "hair", word: "Braids", label: "Hair", image: SAMPLE_IMAGES.hairBraids,
+    alt: "Sample image of long knotless braids", caption: "Knotless braids, sample imagery." },
+  { variant: "makeup", word: "Bridal", label: "Makeup", image: SAMPLE_IMAGES.makeupBridal,
+    alt: "Sample image of a bridal makeup look", caption: "Bridal glam, sample imagery." },
+  { variant: "hair", word: "Studio", label: "Studio", image: SAMPLE_IMAGES.studio,
+    alt: "Sample image of a beauty studio interior", caption: "Inside the studio, sample imagery." },
 ] as const;
 
 export default function GalleryPage() {
@@ -24,8 +27,8 @@ export default function GalleryPage() {
           <p className="eyebrow">Gallery</p>
           <h1>The work, up close.</h1>
           <p>
-            Hair and makeup by Tiffe, finished looks from real appointments.
-            Her portfolio photography is on its way.
+            The looks Tiffe creates, in sample imagery for now.
+            Her real portfolio photography is on its way.
           </p>
         </div>
       </section>
@@ -33,18 +36,19 @@ export default function GalleryPage() {
       <section className="section">
         <div className="wrap">
           <p className="sample-note">
-            These panels are placeholders while Tiffe&apos;s portfolio photos are
-            prepared. We do not use stock images or anyone else&apos;s work here,
-            every photo in this gallery will be Tiffe&apos;s own.
+            {SAMPLE_LABEL}. These are generated sample images showing the
+            mood of the studio while Tiffe&apos;s portfolio photos are prepared,
+            they are not Tiffe&apos;s work or her clients. Every photo here will
+            be replaced with her own.
           </p>
           <div className="gallery-grid">
-            {PLACEHOLDERS.map((item, i) => (
+            {SAMPLE_GALLERY.map((item, i) => (
               <Reveal key={item.word} delay={(i % 3) * 100}>
                 <figure className="gallery-item">
-                  <PhotoPanel variant={item.variant} word={item.word} caption={item.caption} />
+                  <PhotoPanel variant={item.variant} word={item.word} caption={item.caption} image={item.image} imageAlt={item.alt} />
                   <figcaption>
                     <span className="chip">{item.label}</span>
-                    <span className="muted">Placeholder, photo to come</span>
+                    <span className="muted">Sample imagery, Tiffe portfolio coming soon</span>
                   </figcaption>
                 </figure>
               </Reveal>
