@@ -10,13 +10,13 @@ export const metadata = {
 
 const SAMPLE_GALLERY = [
   { variant: "makeup", word: "Soft Glam", label: "Makeup", image: SAMPLE_IMAGES.heroGlam,
-    alt: "Sample image of a soft glam makeup look", caption: "Soft glam, sample imagery." },
+    alt: "Sample image of a soft glam makeup look", caption: "Soft glam." },
   { variant: "hair", word: "Braids", label: "Hair", image: SAMPLE_IMAGES.hairBraids,
-    alt: "Sample image of long knotless braids", caption: "Knotless braids, sample imagery." },
+    alt: "Sample image of long knotless braids", caption: "Knotless braids." },
   { variant: "makeup", word: "Bridal", label: "Makeup", image: SAMPLE_IMAGES.makeupBridal,
-    alt: "Sample image of a bridal makeup look", caption: "Bridal glam, sample imagery." },
+    alt: "Sample image of a bridal makeup look", caption: "Bridal glam." },
   { variant: "hair", word: "Studio", label: "Studio", image: SAMPLE_IMAGES.studio,
-    alt: "Sample image of a beauty studio interior", caption: "Inside the studio, sample imagery." },
+    alt: "Sample image of a beauty studio interior", caption: "Inside the studio." },
 ] as const;
 
 export default function GalleryPage() {
@@ -48,7 +48,6 @@ export default function GalleryPage() {
                   <PhotoPanel variant={item.variant} word={item.word} caption={item.caption} image={item.image} imageAlt={item.alt} />
                   <figcaption>
                     <span className="chip">{item.label}</span>
-                    <span className="muted">Sample imagery, Tiffe portfolio coming soon</span>
                   </figcaption>
                 </figure>
               </Reveal>

@@ -40,7 +40,7 @@ export default function AboutPage() {
                 word="Studio"
                 image={SAMPLE_IMAGES.studio}
                 imageAlt="Sample image of a beauty studio interior"
-                caption="The studio, sample interior imagery for now."
+                caption="Inside the studio."
               />
             </div>
             <Verse align="left" />

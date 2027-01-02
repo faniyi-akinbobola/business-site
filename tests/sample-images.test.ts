@@ -7,18 +7,22 @@ import { MARQUEE_COPIES } from "@/components/Marquee";
 const read = (f: string) => readFileSync(f, "utf8");
 
 describe("sample imagery", () => {
-  it("all four renamed files exist in public and are web-sized", () => {
-    for (const src of Object.values(SAMPLE_IMAGES)) {
-      const path = `public${src}`;
-      expect(existsSync(path), path).toBe(true);
-      expect(statSync(path).size).toBeLessThan(600_000);
+  it("all four sample images are files in public/images/sample", () => {
+    const values = Object.values(SAMPLE_IMAGES);
+    expect(values).toHaveLength(4);
+    expect(new Set(values).size).toBe(4);
+    for (const src of values) {
+      expect(src.startsWith("/images/sample/")).toBe(true);
+      expect(src.endsWith(".webp")).toBe(true);
+      const file = `public${src}`;
+      expect(existsSync(file), file).toBe(true);
+      expect(statSync(file).size).toBeGreaterThan(10_000);
+      expect(isSampleImage(src)).toBe(true);
     }
-    expect(SAMPLE_IMAGES).toEqual({
-      heroGlam: "/images/sample/hero-glam.webp",
-      hairBraids: "/images/sample/hair-braids.webp",
-      makeupBridal: "/images/sample/makeup-bridal.webp",
-      studio: "/images/sample/studio.webp",
-    });
+    // A real uploaded photo (a data URI in demo) is not sample imagery.
+    expect(isSampleImage("data:image/jpeg;base64,/9j/4AAQ")).toBe(false);
+    expect(isSampleImage("https://example.com/photo.jpg")).toBe(false);
+    expect(isSampleImage(null)).toBe(false);
   });
 
   it("demo catalogue services carry sample images by category", () => {
@@ -40,6 +44,10 @@ describe("sample imagery", () => {
     const gallery = read("src/app/gallery/page.tsx");
     expect(gallery).toContain("SAMPLE_LABEL");
     expect(gallery).toContain("not Tiffe");
+    // One chip per image (in PhotoPanel) plus the page note: no repeated
+    // label in figcaption or captions.
+    expect(gallery).not.toContain("Sample imagery, Tiffe portfolio coming soon</span>");
+    expect(gallery).not.toContain(", sample imagery.");
     for (const src of Object.values(SAMPLE_IMAGES)) {
       expect(gallery + read("src/app/about/page.tsx") + read("src/app/page.tsx")).toContain(
         src === SAMPLE_IMAGES.studio ? "SAMPLE_IMAGES.studio" : "SAMPLE_IMAGES.",
