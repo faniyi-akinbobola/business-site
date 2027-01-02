@@ -1,3 +1,5 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+
 /** Minimal in-memory fixed-window limiter for API routes (per instance).
  *  Authoritative hold limits are enforced in Postgres (create_booking_hold);
  *  this only blunts request floods. Swap for Upstash Redis if multi-instance
@@ -18,5 +20,11 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
 export function requireCronSecret(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
   if (!secret) return false;
-  return request.headers.get("authorization") === `Bearer ${secret}`;
+  const provided = request.headers.get("authorization") ?? "";
+  const expected = `Bearer ${secret}`;
+  // Hash both sides first so timingSafeEqual always compares equal-length
+  // buffers and does not leak the expected length through early return.
+  const providedHash = createHash("sha256").update(provided).digest();
+  const expectedHash = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(providedHash, expectedHash);
 }

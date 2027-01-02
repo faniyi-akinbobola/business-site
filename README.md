@@ -80,16 +80,70 @@ supabase db push             # or run supabase/migrations/*.sql in the SQL edito
 psql "$DATABASE_URL" -f supabase/seed.sql
 ```
 
-## Scheduler / hosting note
+## Scheduler / hosting: Vercel Hobby + Supabase Free + cron-job.org
 
-`vercel.json` defines 1-minute and 5-minute cron jobs. **Vercel Hobby only
-allows daily cron; these frequencies require Vercel Pro** (verified
-2026-12-31, see docs/architecture.md). On Hobby, remove `crons` from
-`vercel.json` and drive `/api/jobs/*` from Supabase `pg_cron` or Upstash
-QStash with the `CRON_SECRET` bearer token instead.
+The initial zero-cost setup keeps the Next.js app on **Vercel Hobby**, the
+database on **Supabase Free**, and uses **cron-job.org** as the external
+scheduler. `vercel.json` intentionally contains no Vercel Cron entries because
+Hobby does not allow the required sub-daily schedules. Supabase `pg_cron` /
+`pg_net` are not used.
+
+Create four cron-job.org jobs after the production URL and `CRON_SECRET` are
+configured in Vercel. Replace `https://your-domain.example` with the real
+production origin. Every job uses method `GET` and this custom header:
+
+```http
+Authorization: Bearer <CRON_SECRET>
+```
+
+Do not put the secret in the URL. Use a dedicated, rotatable `CRON_SECRET`;
+never reuse the Supabase service-role key or Paystack secret.
+
+| Title | URL | Schedule |
+| --- | --- | --- |
+| Tiffe expire holds | `https://your-domain.example/api/jobs/expire-holds` | Every minute |
+| Tiffe process webhooks | `https://your-domain.example/api/jobs/process-webhooks` | Every minute |
+| Tiffe send notifications | `https://your-domain.example/api/jobs/send-notifications` | Every minute |
+| Tiffe reconcile payments | `https://your-domain.example/api/jobs/reconcile-payments` | Every 5 minutes |
+
+For each job, enable failure, recovery and automatic-disable notifications.
+cron-job.org times out after 30 seconds; the endpoints use a 22-second
+internal budget, bounded batches/concurrency and small JSON responses.
+Responses are `200` for success or overlap-skip, `207` for partial failure,
+`401` for bad/missing secret, `503` when Supabase setup is missing, and `500`
+for total job failure.
+
+Each live invocation performs real Supabase work and writes execution history
+to `job_runs` (execution id, start/end, status, processed/failure counts,
+detail and error). Per-job overlap protection uses `claim_job_run`; stale
+running rows are recovered as failed after their lease expires. Independent
+jobs do not block each other.
+
+Monitoring and recovery:
+
+1. Check cron-job.org execution history for status, timeout and response body.
+2. Check Vercel function logs for the same endpoint/time.
+3. Query recent `job_runs` in Supabase for status, counts and errors.
+4. If Supabase is paused, resume it from the Supabase dashboard; customer
+   traffic does not automatically wake a paused free project.
+5. Fix the root cause, manually call the endpoint once with the bearer header,
+   confirm `200`/`207` as appropriate, then re-enable the cron-job.org job if
+   it was auto-disabled after repeated failures.
+6. Watch the next few executions and confirm overdue holds, webhooks,
+   notifications and payments catch up.
+
+Regular successful job queries may help prevent Supabase Free inactivity
+pausing, but this is **not guaranteed**. Supabase does not publish an exact
+activity threshold, and pausing remains a free-tier production risk.
 
 ## Required environment
 
-See `.env.example`: Supabase URL/anon/service-role keys, Paystack secret +
-public keys, `PAYSTACK_WEBHOOK_SECRET` (whsec_…), legacy-signature
-transition flag, `CRON_SECRET`, hold duration.
+See `.env.example`. Production Vercel variables: `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+`PAYSTACK_SECRET_KEY`, `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`,
+`PAYSTACK_WEBHOOK_SECRET`, `PAYSTACK_ALLOW_LEGACY_SIGNATURE`, `CRON_SECRET`,
+`LOOKUP_TOKEN_SECRET`, `BOOKING_HOLD_MINUTES`,
+`NEXT_PUBLIC_BOOKING_WINDOW_DAYS`, `RESEND_API_KEY`,
+`NOTIFICATIONS_FROM_EMAIL`, `OWNER_NOTIFICATION_EMAIL`. Do not set
+`DEMO_MODE=true` in production. Apply Supabase migrations in order, including
+`0006_job_runs_scheduler.sql`, before enabling cron-job.org jobs.

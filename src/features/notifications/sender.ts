@@ -8,6 +8,10 @@ export interface OutgoingNotification {
   recipient: string;
   subject: string;
   body: string;
+  /** Stable per-notification key. Resend keeps idempotency keys for 24h, so
+   *  a retry after send-then-complete failure returns the original email id
+   *  instead of sending a duplicate. */
+  idempotencyKey?: string;
 }
 
 export async function sendNotification(n: OutgoingNotification): Promise<{ mode: "resend" | "simulated"; id?: string }> {
@@ -18,10 +22,18 @@ export async function sendNotification(n: OutgoingNotification): Promise<{ mode:
     console.info(`[notification:simulated] to=${to ?? n.recipient} subject="${n.subject}"`);
     return { mode: "simulated" };
   }
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${key}`,
+    "Content-Type": "application/json",
+  };
+  if (n.idempotencyKey) {
+    headers["Idempotency-Key"] = n.idempotencyKey.slice(0, 256);
+  }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify({ from, to, subject: n.subject, text: n.body }),
+    signal: AbortSignal.timeout(8_000),
   });
   if (!res.ok) throw new Error(`resend_failed_${res.status}`);
   const json = (await res.json()) as { id?: string };
