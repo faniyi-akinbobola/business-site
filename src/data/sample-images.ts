@@ -3,17 +3,15 @@
  * arrive. These are not Tiffe's work and must always be labelled as sample
  * imagery wherever they appear (one chip per image, plus a page note).
  *
- * Files live in public/images/sample/. Uploads in admin replace service
- * images; swap these for real photography before launch.
+ * Preview branch only: images are embedded as data URLs so the
+ * owner-feedback Vercel preview renders without binary files in GitHub.
+ * Do not merge this branch into feat/nextjs-redesign.
  */
+import { SAMPLE_IMAGE_DATA } from "./sample-image-data";
+
 export const SAMPLE_LABEL = "Sample imagery, Tiffe portfolio coming soon";
 
-export const SAMPLE_IMAGES = {
-  heroGlam: "/images/sample/hero-glam.webp",
-  hairBraids: "/images/sample/hair-braids.webp",
-  makeupBridal: "/images/sample/makeup-bridal.webp",
-  studio: "/images/sample/studio.webp",
-} as const;
+export const SAMPLE_IMAGES = SAMPLE_IMAGE_DATA;
 
 const SAMPLE_IMAGE_SET: ReadonlySet<string> = new Set(Object.values(SAMPLE_IMAGES));
 

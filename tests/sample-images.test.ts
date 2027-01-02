@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { SAMPLE_CATALOGUE } from "@/data/catalogue";
 import { SAMPLE_IMAGES, SAMPLE_LABEL, isSampleImage } from "@/data/sample-images";
 import { MARQUEE_COPIES } from "@/components/Marquee";
@@ -7,16 +7,13 @@ import { MARQUEE_COPIES } from "@/components/Marquee";
 const read = (f: string) => readFileSync(f, "utf8");
 
 describe("sample imagery", () => {
-  it("all four sample images are files in public/images/sample", () => {
+  it("all four sample images are embedded on the preview branch", () => {
     const values = Object.values(SAMPLE_IMAGES);
     expect(values).toHaveLength(4);
     expect(new Set(values).size).toBe(4);
     for (const src of values) {
-      expect(src.startsWith("/images/sample/")).toBe(true);
-      expect(src.endsWith(".webp")).toBe(true);
-      const file = `public${src}`;
-      expect(existsSync(file), file).toBe(true);
-      expect(statSync(file).size).toBeGreaterThan(10_000);
+      expect(src.startsWith("data:image/webp;base64,")).toBe(true);
+      expect(src.length).toBeGreaterThan(10_000);
       expect(isSampleImage(src)).toBe(true);
     }
     // A real uploaded photo (a data URI in demo) is not sample imagery.
