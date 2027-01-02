@@ -278,7 +278,7 @@ a { color: inherit; }
 .slot-btn { font: inherit; font-weight: 700; cursor: pointer; min-height: 48px; border-radius: 999px; border: 2px solid var(--line); background: #fff; }
 .slot-btn[aria-pressed="true"] { background: var(--bronze); border-color: var(--bronze); color: #fff; }
 .field { display: grid; gap: .4rem; margin-bottom: 1.1rem; align-content: start; }
-.field label { font-weight: 700; font-size: .92rem; line-height: 1.35; }
+.field label, .field .field-label { font-weight: 700; font-size: .92rem; line-height: 1.35; }
 .field input, .field textarea, .field select { font: inherit; line-height: 1.4; padding: .8rem 1rem; border: 1.5px solid var(--line);
   border-radius: 12px; background: #fff; width: 100%; box-sizing: border-box; }
 .field input, .field select { height: 52px; min-height: 52px; }
@@ -523,3 +523,17 @@ a { color: inherit; }
 .pick-thumb.is-placeholder { display: grid; place-items: center; font-family: var(--serif); font-size: 1.3rem;
   color: var(--bronze-dark); background: linear-gradient(150deg, var(--pearl-soft), var(--taupe)); }
 @media (max-width: 560px) { .pick-thumb { width: 44px; height: 44px; } }
+
+/* Service photo upload (click / drag-drop, preview, replace/remove) */
+.image-upload { display: grid; gap: .55rem; }
+.image-upload.is-dragover .image-dropzone,
+.image-upload.is-dragover .image-preview { outline: 2px dashed var(--bronze); outline-offset: 3px; }
+.image-dropzone { font: inherit; display: grid; gap: .3rem; place-items: center; text-align: center;
+  min-height: 118px; padding: 1.1rem; cursor: pointer; border: 1.5px dashed var(--taupe);
+  border-radius: 12px; color: var(--muted); background: var(--pearl); }
+.image-dropzone:hover { border-color: var(--bronze); color: var(--ink); }
+.image-dropzone strong { color: var(--bronze-dark); font-size: .98rem; }
+.image-dropzone span { font-size: .86rem; }
+.image-upload .image-preview { margin-top: 0; }
+.image-upload-actions { display: flex; gap: .55rem; flex-wrap: wrap; }
+.image-upload-actions .small-btn { min-height: 44px; padding-inline: 1rem; }

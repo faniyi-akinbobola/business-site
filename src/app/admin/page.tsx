@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AdminShell, { AdminIcons } from "@/components/admin/AdminShell";
@@ -7,6 +7,7 @@ import { formatNaira } from "@/features/booking/pricing";
 import Money from "@/components/Money";
 import { pageNumbers, paginate } from "@/features/admin/pagination";
 import { filterServicesByCategory, serviceCategoryTabs, type ServiceCategoryTab } from "@/features/admin/service-input";
+import { validateServiceImageFile, isDemoImageDataUrl } from "@/features/admin/image-upload";
 
 interface AdminBooking {
   reference: string; status: string; startsAt?: string; starts_at?: string;
@@ -92,7 +93,9 @@ function validateServiceForm(f: ServiceFormState): Record<string, string> {
   if (!Number.isInteger(duration) || duration < 15 || duration > 720) errors.duration = "Between 15 minutes and 12 hours.";
   if (f.depositType === "percentage" && (!Number.isFinite(deposit) || deposit < 1 || deposit > 100)) errors.depositValue = "Between 1 and 100 percent.";
   if (f.depositType === "fixed" && (!Number.isFinite(deposit) || deposit <= 0 || deposit > price)) errors.depositValue = "Above zero and no more than the price.";
-  if (f.imageUrl.trim()) { try { new URL(f.imageUrl.trim()); } catch { errors.imageUrl = "Enter a valid image URL, or leave blank."; } }
+  if (f.imageUrl.trim() && !isDemoImageDataUrl(f.imageUrl.trim())) {
+    try { new URL(f.imageUrl.trim()); } catch { errors.imageUrl = "Enter a valid image URL, upload a photo, or leave blank."; }
+  }
   if (f.description.length > 600) errors.description = "Keep the description under 600 characters.";
   if (f.preparationInstructions.length > 1000) errors.preparationInstructions = "Keep preparation instructions under 1000 characters.";
   return errors;
@@ -108,14 +111,72 @@ function servicePayload(f: ServiceFormState) {
   };
 }
 
+
+/** Resize to max 1600px and re-encode as JPEG so uploads stay light. */
+async function compressServiceImage(file: File): Promise<{ dataUrl: string; blob: Blob }> {
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  const img = bitmap ?? await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el); el.onerror = reject;
+    el.src = URL.createObjectURL(file);
+  });
+  const w0 = "width" in img ? img.width : 0, h0 = "height" in img ? img.height : 0;
+  let scale = Math.min(1, 1600 / Math.max(w0, h0, 1));
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(w0 * scale));
+    canvas.height = Math.max(1, Math.round(h0 * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) break;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img as CanvasImageSource, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85 - attempt * 0.12);
+    if (isDemoImageDataUrl(dataUrl) || attempt === 3) {
+      const blob = await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b ?? file), "image/jpeg", 0.85 - attempt * 0.12));
+      return { dataUrl, blob };
+    }
+    scale *= 0.75;
+  }
+  throw new Error("compress_failed");
+}
+
 /** Organised Add / Edit service drawer: Basics, Pricing & deposit, Details. */
-function ServiceDrawer({ title, submitLabel, initial, onClose, onSubmit }: {
+function ServiceDrawer({ title, submitLabel, initial, demo, authHeaders, onClose, onSubmit }: {
   title: string; submitLabel: string; initial: ServiceFormState;
+  demo: boolean; authHeaders: () => Record<string, string>;
   onClose: () => void; onSubmit: (f: ServiceFormState) => Promise<boolean>;
 }) {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  async function handleImageFile(file: File | undefined) {
+    if (!file) return;
+    const invalid = validateServiceImageFile(file);
+    if (invalid) { setErrors((e) => ({ ...e, imageUrl: invalid })); return; }
+    setErrors((e) => ({ ...e, imageUrl: "" }));
+    setUploading(true);
+    try {
+      const { dataUrl, blob } = await compressServiceImage(file);
+      if (demo) {
+        if (!isDemoImageDataUrl(dataUrl)) throw new Error("too_large");
+        set({ imageUrl: dataUrl });
+      } else {
+        const body = new FormData();
+        body.append("file", new File([blob], "service.jpg", { type: "image/jpeg" }));
+        const r = await fetch("/api/admin/upload-image", { method: "POST", headers: authHeaders(), body });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.url) throw new Error(j.message ?? "Upload failed. Please try again.");
+        set({ imageUrl: j.url });
+      }
+    } catch (err) {
+      setErrors((e) => ({ ...e, imageUrl: err instanceof Error && err.message !== "too_large" && err.message !== "compress_failed"
+        ? err.message : "Could not use that image. Try a smaller JPG, PNG or WebP photo." }));
+    } finally { setUploading(false); }
+  }
   const set = (patch: Partial<ServiceFormState>) => setForm({ ...form, ...patch });
   const price = Number(form.price) || 0;
   const depositPreview = form.depositType === "fixed"
@@ -181,15 +242,40 @@ function ServiceDrawer({ title, submitLabel, initial, onClose, onSubmit }: {
 
           <fieldset className="form-section">
             <legend>Details</legend>
-            <div className="field"><label htmlFor="svc-image">Image URL <span className="muted">(optional)</span></label>
-              <input id="svc-image" type="url" value={form.imageUrl} onChange={(e) => set({ imageUrl: e.target.value })}
+            <div className="field"><span className="field-label" id="svc-image-label">Service photo <span className="muted">(optional)</span></span>
+              <div className={`image-upload${dragOver ? " is-dragover" : ""}`}
+                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => { e.preventDefault(); setDragOver(false); void handleImageFile(e.dataTransfer.files?.[0]); }}>
+                {form.imageUrl.trim() && !errors.imageUrl ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="image-preview" src={form.imageUrl.trim()} alt="Service image preview" />
+                    <span className="image-upload-actions">
+                      <button type="button" className="small-btn" disabled={uploading} onClick={() => fileInput.current?.click()}>
+                        {uploading ? "Uploading…" : "Replace photo"}</button>
+                      <button type="button" className="small-btn danger" disabled={uploading}
+                        onClick={() => set({ imageUrl: "" })}>Remove</button>
+                    </span>
+                  </>
+                ) : (
+                  <button type="button" className="image-dropzone" disabled={uploading}
+                    aria-labelledby="svc-image-label"
+                    onClick={() => fileInput.current?.click()}>
+                    <strong>{uploading ? "Uploading…" : "Upload a photo"}</strong>
+                    <span>Tap to choose, or drag and drop. JPG, PNG or WebP, up to 5MB.</span>
+                  </button>
+                )}
+                <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
+                  aria-label="Upload service photo"
+                  onChange={(e) => { void handleImageFile(e.target.files?.[0]); e.target.value = ""; }} />
+              </div>
+              <label htmlFor="svc-image" className="hint">Or paste an image link instead</label>
+              <input id="svc-image" type="url" value={form.imageUrl.startsWith("data:") ? "" : form.imageUrl}
+                onChange={(e) => set({ imageUrl: e.target.value })}
                 placeholder="https://… link to a photo of Tiffe's own work" />
-              <span className="hint">Only Tiffe&apos;s real work. Leave blank and the site shows a labelled placeholder, never stock.</span>
+              <span className="hint">Only Tiffe&apos;s real work. Leave blank and the site shows a labelled placeholder, never stock.{demo ? " Demo uploads stay in this browser session only." : ""}</span>
               {fieldError("imageUrl")}
-              {form.imageUrl.trim() && !errors.imageUrl
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img className="image-preview" src={form.imageUrl.trim()} alt="Service image preview" />
-                : <span className="image-placeholder">No image yet, placeholder shown</span>}
             </div>
             <div className="field"><label htmlFor="svc-prep">Preparation instructions</label>
               <textarea id="svc-prep" rows={3} value={form.preparationInstructions}
@@ -204,7 +290,7 @@ function ServiceDrawer({ title, submitLabel, initial, onClose, onSubmit }: {
           </fieldset>
 
           <div className="drawer-actions">
-            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : submitLabel}</button>
+            <button type="submit" className="btn btn-primary" disabled={saving || uploading}>{saving ? "Saving…" : submitLabel}</button>
             <button type="button" className="btn btn-ghost drawer-cancel" onClick={onClose}>Cancel</button>
           </div>
         </form>
@@ -461,14 +547,14 @@ export default function AdminPage() {
         </div>
       )}
       {drawer?.mode === "add" && (
-        <ServiceDrawer title="Add new service" submitLabel="Add service"
+        <ServiceDrawer title="Add new service" submitLabel="Add service" demo={demo} authHeaders={headers}
           initial={emptyServiceForm(serviceCategory === "all" ? "hair" : serviceCategory)}
           onClose={() => setDrawer(null)}
           onSubmit={(f) => act({ action: "create_service", service: servicePayload(f) },
             `${f.name.trim()} added to the ${f.category === "hair" ? "Hair" : "Makeup"} menu${f.isActive ? " and live for booking" : " as inactive"}.`)} />
       )}
       {drawer?.mode === "edit" && (
-        <ServiceDrawer title={`Edit ${drawer.service.name}`} submitLabel="Save changes"
+        <ServiceDrawer title={`Edit ${drawer.service.name}`} submitLabel="Save changes" demo={demo} authHeaders={headers}
           initial={formFromService(drawer.service)}
           onClose={() => setDrawer(null)}
           onSubmit={(f) => act({ action: "update_service", slug: drawer.service.slug, service: servicePayload(f) },

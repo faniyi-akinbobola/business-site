@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isDemoImageDataUrl } from "./image-upload";
 
 /** Validation for admin-managed services, shared by API route, form and tests. */
 export const serviceInputSchema = z.object({
@@ -10,7 +11,14 @@ export const serviceInputSchema = z.object({
   depositType: z.enum(["percentage", "fixed"]).default("percentage"),
   depositValue: z.number().int().min(0),
   isActive: z.boolean().default(true),
-  imageUrl: z.union([z.literal(""), z.string().trim().url("Enter a valid image URL").max(1000)])
+  // A pasted URL, an uploaded live-storage URL, or (demo only) a compressed
+  // data URL from the upload control. Live admin route rejects data URLs.
+  imageUrl: z.union([
+    z.literal(""),
+    z.string().trim().url("Enter a valid image URL").max(1000)
+      .refine((v) => /^https?:\/\//i.test(v), "Image link must start with http:// or https://"),
+    z.string().refine(isDemoImageDataUrl, "Uploaded image is too large or not a JPG, PNG or WebP"),
+  ])
     .transform((v) => (v === "" ? null : v))
     .nullable()
     .default(null),

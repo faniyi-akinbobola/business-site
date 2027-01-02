@@ -52,6 +52,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ mode: "demo", ok: true, ...demoAdminState() });
     }
     const supabase = createServiceClient();
+    if ((a.action === "create_service" || a.action === "update_service") && a.service.imageUrl?.startsWith("data:")) {
+      return NextResponse.json({ error: "image_upload_required" }, { status: 400 });
+    }
     if (a.action === "cancel") {
       const { error } = await supabase.from("bookings").update({ status: "cancelled", cancelled_at: new Date().toISOString() }).eq("reference", a.reference);
       if (error) throw error;
