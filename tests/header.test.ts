@@ -73,8 +73,9 @@ describe("site header", () => {
     expect(existsSync("src/app/about/page.tsx")).toBe(true);
     expect(existsSync("src/app/gallery/page.tsx")).toBe(true);
     const gallery = readFileSync("src/app/gallery/page.tsx", "utf8");
-    expect(gallery).toContain("placeholders");
-    expect(gallery).toContain("do not use stock images");
+    expect(gallery).toContain("<GalleryLightbox />");
+    expect(readFileSync("src/components/GalleryLightbox.tsx", "utf8")).toContain("SAMPLE_IMAGES");
+    expect(gallery).toContain("not Tiffe");
   });
 
   it("homepage heading swapped, no em dashes", () => {

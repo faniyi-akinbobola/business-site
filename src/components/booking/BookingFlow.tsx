@@ -6,6 +6,7 @@ import { CATEGORIES, type CategorySlug, type Service } from "@/data/catalogue";
 import { formatNaira, priceBooking } from "@/features/booking/pricing";
 import { validateCustomerIdentifiers } from "@/features/booking/holds";
 import { durationLabel } from "@/components/ServiceCard";
+import Money from "@/components/Money";
 import { bookingWindowDays, buildBookingDays } from "@/features/booking/window";
 import { initialVisibleCategories, otherCategory } from "@/features/booking/category";
 
@@ -234,7 +235,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         {error && step !== "payment" && <div className="alert alert-error" role="alert">{error}</div>}
 
         {step === "services" && (
-          <section className="panel" aria-labelledby="step-services">
+          <section className="panel step-panel" aria-labelledby="step-services">
             <h2 id="step-services">Choose your services</h2>
             <p className="muted">{visibleCats.length === 1
               ? `Showing ${CATEGORIES[visibleCats[0]].name} services. You can add ${CATEGORIES[otherCategory(visibleCats[0])].name} too, in the same appointment with one deposit.`
@@ -255,8 +256,12 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
                             return next;
                           })}>
                           <span className="tick" aria-hidden="true">{active ? "✓" : ""}</span>
+                          {s.imageUrl
+                            // eslint-disable-next-line @next/next/no-img-element
+                            ? <img className="pick-thumb" src={s.imageUrl} alt="" loading="lazy" />
+                            : <span className="pick-thumb is-placeholder" aria-hidden="true">{s.name.slice(0, 1)}</span>}
                           <span><h3>{s.name}</h3><p>{s.tagline}</p></span>
-                          <span className="pick-meta"><strong>{formatNaira(s.priceKobo)}</strong><span>{durationLabel(s.durationMinutes)}</span></span>
+                          <span className="pick-meta"><strong><Money kobo={s.priceKobo} /></strong><span>{durationLabel(s.durationMinutes)}</span></span>
                         </button>
                         {active && s.addOns.length > 0 && (
                           <div className="addon-row" aria-label={`${s.name} add-ons`}>
@@ -307,7 +312,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         )}
 
         {step === "time" && (
-          <section className="panel" aria-labelledby="step-time">
+          <section className="panel step-panel" aria-labelledby="step-time">
             <h2 id="step-time">Pick a date &amp; time</h2>
             <p className="muted">Total appointment: <strong>{durationLabel(totals.durationMinutes)}</strong>. Only genuinely available slots are shown. You can book up to {windowDays} days ahead.</p>
             <div className="date-nav">
@@ -357,7 +362,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         )}
 
         {step === "details" && (
-          <section className="panel" aria-labelledby="step-details">
+          <section className="panel step-panel" aria-labelledby="step-details">
             <h2 id="step-details">Your details</h2>
             <p className="muted">No account needed, book as a guest. Confirmation, reminders and a secure
               booking-lookup link go to this email and phone. {slot && <>Appointment: <strong>{dateTimeLabel(slot)}</strong>.</>}</p>
@@ -401,7 +406,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         )}
 
         {step === "payment" && booking && (
-          <section className="panel" aria-labelledby="step-payment">
+          <section className="panel step-panel" aria-labelledby="step-payment">
             <h2 id="step-payment">Secure your slot</h2>
             <p>
               <strong>{booking.items.map((i) => i.name).join(" + ")}</strong><br />
@@ -485,9 +490,9 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
             ))}
             {slot && <div className="row"><span className="muted">When</span><span>{dateTimeLabel(slot)}</span></div>}
             <div className="row"><span className="muted">Total time</span><span>{durationLabel(totals.durationMinutes)}</span></div>
-            <div className="row"><span className="muted">Total</span><span>{formatNaira(totals.subtotalKobo)}</span></div>
-            <div className="row total"><span>Deposit today</span><span>{formatNaira(totals.depositDueKobo)}</span></div>
-            <div className="row"><span className="muted">Balance on the day</span><span>{formatNaira(totals.balanceKobo)}</span></div>
+            <div className="row"><span className="muted">Total</span><Money kobo={totals.subtotalKobo} /></div>
+            <div className="row total"><span>Deposit today</span><Money kobo={totals.depositDueKobo} /></div>
+            <div className="row"><span className="muted">Balance on the day</span><Money kobo={totals.balanceKobo} /></div>
           </dl>
         )}
         <p className="muted" style={{ fontSize: ".85rem", marginTop: "1rem" }}>

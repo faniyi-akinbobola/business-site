@@ -4,8 +4,12 @@ import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
 import ServiceCard from "@/components/ServiceCard";
 import { CATEGORIES, SAMPLE_CATALOGUE, BUSINESS, type CategorySlug } from "@/data/catalogue";
+import { isDemoMode } from "@/lib/mode";
+import { demoServices } from "@/features/demo/store";
+import { SAMPLE_IMAGES } from "@/data/sample-images";
 
-export function generateStaticParams() { return [{ category: "hair" }, { category: "makeup" }]; }
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   const cat = CATEGORIES[category as CategorySlug];
@@ -17,7 +21,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   if (category !== "hair" && category !== "makeup") notFound();
   const cat = category as CategorySlug;
   const other: CategorySlug = cat === "hair" ? "makeup" : "hair";
-  const services = SAMPLE_CATALOGUE.filter((s) => s.category === cat);
+  const services = (isDemoMode() ? demoServices() : SAMPLE_CATALOGUE).filter((s) => s.category === cat);
   return (
     <PageShell>
       <section className="page-hero">
@@ -41,7 +45,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           </div>
           <div style={{ marginBottom: "2.5rem" }}>
             <PhotoPanel variant={cat} word={CATEGORIES[cat].name}
-              caption={`Tiffe's ${CATEGORIES[cat].name.toLowerCase()} portfolio will appear here, real client work only, never stock presented as hers.`} />
+              image={cat === "hair" ? SAMPLE_IMAGES.hairBraids : SAMPLE_IMAGES.makeupBridal}
+              imageAlt={cat === "hair" ? "Sample image of long knotless braids" : "Sample image of a bridal makeup look"} />
           </div>
           <div className="service-grid">
             {services.map((s, i) => <Reveal key={s.slug} delay={i * 80}><ServiceCard service={s} /></Reveal>)}

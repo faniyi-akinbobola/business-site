@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { PageShell } from "@/components/SiteChrome";
 import { formatNaira } from "@/features/booking/pricing";
+import Money from "@/components/Money";
 
 interface Booking {
   reference: string; status: string; startsAt: string; depositDueKobo: number; balanceKobo: number;
@@ -63,7 +64,7 @@ export default function MyBookingPage() {
               <p><span className={`status ${booking.status}`}>{booking.status.replaceAll("_", " ")}</span></p>
               <h2 className="serif" style={{ color: "var(--noir)" }}>{booking.items.map((i) => i.name).join(" + ")}</h2>
               <p>{new Date(booking.startsAt).toLocaleString("en-NG", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</p>
-              <p className="muted">Reference {booking.reference} · Deposit {formatNaira(booking.depositDueKobo)} · Balance on the day {formatNaira(booking.balanceKobo)}</p>
+              <p className="muted">Reference {booking.reference} · Deposit <Money kobo={booking.depositDueKobo} /> · Balance on the day <Money kobo={booking.balanceKobo} /></p>
               <p className="muted">Free cancellation or one free reschedule up to 48 hours before your appointment (sample policy, to confirm). To reschedule, contact the studio.</p>
               {notice && <div className="alert alert-ok" role="status">{notice}</div>}
               {booking.status !== "cancelled" && booking.status !== "expired" && (

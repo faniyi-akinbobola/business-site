@@ -1,4 +1,4 @@
-import { DemoBanner, SiteHeader } from "@/components/SiteChrome";
+import AdminShell from "@/components/admin/AdminShell";
 import AdminLoginForm, { type AdminLoginMode } from "@/components/admin/AdminLoginForm";
 import { isDemoMode, isSetupRequired, isSupabaseConfigured } from "@/lib/mode";
 
@@ -11,9 +11,10 @@ export default function AdminLoginPage() {
       ? "live"
       : "setup-required";
   return (
-    <><DemoBanner /><SiteHeader />
-    <main><div className="wrap booking-shell" style={{ maxWidth: 560 }}>
-      <AdminLoginForm mode={mode} />
-    </div></main></>
+    <AdminShell demo={mode === "demo"}>
+      <div className="admin-login-wrap">
+        <AdminLoginForm mode={mode} />
+      </div>
+    </AdminShell>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BUSINESS } from "@/data/catalogue";
+import { SAMPLE_LABEL, isSampleImage } from "@/data/sample-images";
 import { isDemoMode } from "@/lib/mode";
 import { SiteHeader } from "@/components/SiteHeader";
 
@@ -93,10 +94,19 @@ export function SiteFooter() {
   );
 }
 
-export function PhotoPanel({ variant, word, caption }: { variant: "hair" | "makeup"; word: string; caption?: string }) {
+export function PhotoPanel({ variant, word, caption, image, imageAlt }: {
+  variant: "hair" | "makeup"; word: string; caption?: string;
+  image?: string; imageAlt?: string;
+}) {
   return (
-    <div className={`photo-panel ${variant}`} role="img" aria-label={`${word}, portfolio photography coming soon`}>
+    <div className={`photo-panel ${variant}`} role="img"
+      aria-label={image ? `${imageAlt ?? word}. ${SAMPLE_LABEL}.` : `${word}, portfolio photography coming soon`}>
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="photo-panel-img" src={image} alt="" aria-hidden="true" loading="lazy" />
+      ) : null}
       <span className="big-word" aria-hidden="true">{word}</span>
+      {image && isSampleImage(image) ? <span className="sample-chip">{SAMPLE_LABEL}</span> : null}
       {caption ? <p className="caption">{caption}</p> : null}
     </div>
   );
