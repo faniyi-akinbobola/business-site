@@ -3,17 +3,38 @@ import { useEffect, useRef, useState } from "react";
 import { SAMPLE_IMAGES, SAMPLE_LABEL } from "@/data/sample-images";
 
 const SLIDES = [
-  { src: SAMPLE_IMAGES.heroGlam, alt: "Sample image of a soft glam makeup look", position: "center 20%", origin: "58% 28%", pan: "-1.2%, -0.8%" },
-  { src: SAMPLE_IMAGES.hairBraids, alt: "Sample image of long knotless braids", position: "center 24%", origin: "46% 30%", pan: "1%, -0.7%" },
-  { src: SAMPLE_IMAGES.makeupBridal, alt: "Sample image of a bridal makeup look", position: "center 18%", origin: "54% 26%", pan: "-0.8%, -1%" },
+  {
+    src: SAMPLE_IMAGES.heroGlam,
+    alt: "Sample image of a soft glam makeup look",
+    position: "84% 24%",
+    mobilePosition: "62% 18%",
+    origin: "80% 30%",
+    pan: "-2.2%, -1.2%",
+  },
+  {
+    src: SAMPLE_IMAGES.hairBraids,
+    alt: "Sample image of long knotless braids",
+    position: "82% 28%",
+    mobilePosition: "58% 20%",
+    origin: "78% 32%",
+    pan: "2%, -1%",
+  },
+  {
+    src: SAMPLE_IMAGES.makeupBridal,
+    alt: "Sample image of a bridal makeup look",
+    position: "84% 22%",
+    mobilePosition: "60% 16%",
+    origin: "80% 28%",
+    pan: "-1.8%, -1.4%",
+  },
 ];
 
-/** Slow hero crossfade with a restrained Ken Burns drift on the active
- *  portrait. Pauses on hover, touch, focus, when off-screen and when the
- *  tab is hidden; static first slide under prefers-reduced-motion. */
+/** Full-background cinematic hero slideshow. Images crossfade every six
+ *  seconds with a noticeable Ken Burns zoom and pan. It does not pause on
+ *  hover; it pauses only off-screen or when the tab is hidden, and is a
+ *  static first image under prefers-reduced-motion. */
 export default function HeroSlider() {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -23,7 +44,7 @@ export default function HeroSlider() {
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.18 },
+      { threshold: 0.08 },
     );
     io.observe(el);
     const onVisibility = () => setTabVisible(document.visibilityState === "visible");
@@ -35,11 +56,11 @@ export default function HeroSlider() {
     };
   }, []);
 
-  const running = !paused && inView && tabVisible;
+  const running = inView && tabVisible;
   useEffect(() => {
     if (!running) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 6800);
+    const id = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 6000);
     return () => clearInterval(id);
   }, [running]);
 
@@ -49,11 +70,6 @@ export default function HeroSlider() {
       className={`hero-slider${running ? "" : " is-paused"}`}
       role="img"
       aria-label={`${SLIDES[index].alt}. ${SAMPLE_LABEL}.`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onTouchStart={() => setPaused(true)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
       {SLIDES.map((slide, i) => (
         // eslint-disable-next-line @next/next/no-img-element
@@ -66,16 +82,26 @@ export default function HeroSlider() {
           loading={i === 0 ? "eager" : "lazy"}
           fetchPriority={i === 0 ? "high" : undefined}
           style={{
-            objectPosition: slide.position,
             transformOrigin: slide.origin,
+            ["--hero-position" as string]: slide.position,
+            ["--hero-position-mobile" as string]: slide.mobilePosition,
             ["--ken-pan" as string]: slide.pan,
           }}
         />
       ))}
-      <span className="sample-chip">{SAMPLE_LABEL}</span>
-      <span className="hero-dots" aria-hidden="true">
+      <span className="sample-chip hero-sample-chip">{SAMPLE_LABEL}</span>
+      <span className="hero-dots" role="group" aria-label="Choose hero image">
         {SLIDES.map((slide, i) => (
-          <span key={slide.src} className={i === index ? "is-active" : undefined} />
+          <button
+            key={slide.src}
+            type="button"
+            className={i === index ? "is-active" : undefined}
+            aria-label={`Show hero image ${i + 1} of ${SLIDES.length}`}
+            aria-current={i === index ? "true" : undefined}
+            onClick={() => setIndex(i)}
+          >
+            <span aria-hidden="true" />
+          </button>
         ))}
       </span>
     </div>

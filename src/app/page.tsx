@@ -11,8 +11,10 @@ import { BUSINESS } from "@/data/catalogue";
 export default function HomePage() {
   return (
     <PageShell>
-      <section className="hero">
-        <div className="wrap">
+      <section className="hero hero-cinematic">
+        <HeroSlider />
+        <div className="hero-shade" aria-hidden="true" />
+        <div className="wrap hero-content">
           <div className="hero-copy">
             <p className="eyebrow">Hair · Makeup · By Tiffe</p>
             <h1>Beauty, <em>composed</em>, never rushed.</h1>
@@ -24,13 +26,12 @@ export default function HomePage() {
               <Link href="/book" className="btn btn-primary">Book an appointment</Link>
               <Link href="/services" className="btn btn-ghost">Explore services</Link>
             </div>
-            <div className="hero-stats">
-              <div><strong>{BUSINESS.depositPercent}%</strong><span>deposit to secure your slot</span></div>
-              <div><strong>48 hrs</strong><span>free cancellation window</span></div>
-              <div><strong>Hair + Makeup</strong><span>booked together, one visit</span></div>
-            </div>
           </div>
-          <HeroSlider />
+          <div className="hero-stats" aria-label="Booking highlights">
+            <div><strong>{BUSINESS.depositPercent}%</strong><span>deposit to secure your slot</span></div>
+            <div><strong>48 hrs</strong><span>free cancellation window</span></div>
+            <div><strong>Hair + Makeup</strong><span>booked together, one visit</span></div>
+          </div>
         </div>
       </section>
 
