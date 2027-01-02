@@ -235,7 +235,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         {error && step !== "payment" && <div className="alert alert-error" role="alert">{error}</div>}
 
         {step === "services" && (
-          <section className="panel" aria-labelledby="step-services">
+          <section className="panel step-panel" aria-labelledby="step-services">
             <h2 id="step-services">Choose your services</h2>
             <p className="muted">{visibleCats.length === 1
               ? `Showing ${CATEGORIES[visibleCats[0]].name} services. You can add ${CATEGORIES[otherCategory(visibleCats[0])].name} too, in the same appointment with one deposit.`
@@ -312,7 +312,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         )}
 
         {step === "time" && (
-          <section className="panel" aria-labelledby="step-time">
+          <section className="panel step-panel" aria-labelledby="step-time">
             <h2 id="step-time">Pick a date &amp; time</h2>
             <p className="muted">Total appointment: <strong>{durationLabel(totals.durationMinutes)}</strong>. Only genuinely available slots are shown. You can book up to {windowDays} days ahead.</p>
             <div className="date-nav">
@@ -362,7 +362,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         )}
 
         {step === "details" && (
-          <section className="panel" aria-labelledby="step-details">
+          <section className="panel step-panel" aria-labelledby="step-details">
             <h2 id="step-details">Your details</h2>
             <p className="muted">No account needed, book as a guest. Confirmation, reminders and a secure
               booking-lookup link go to this email and phone. {slot && <>Appointment: <strong>{dateTimeLabel(slot)}</strong>.</>}</p>
@@ -406,7 +406,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
         )}
 
         {step === "payment" && booking && (
-          <section className="panel" aria-labelledby="step-payment">
+          <section className="panel step-panel" aria-labelledby="step-payment">
             <h2 id="step-payment">Secure your slot</h2>
             <p>
               <strong>{booking.items.map((i) => i.name).join(" + ")}</strong><br />

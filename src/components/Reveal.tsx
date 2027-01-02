@@ -1,20 +1,28 @@
 "use client";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
-/** Subtle scroll reveal (copy-in, React Bits-inspired). Disabled entirely
- *  under prefers-reduced-motion via CSS; content is never hidden from AT. */
-export default function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+/** Scroll reveal: fade + rise (or gentle scale), once only.
+ *  Progressive enhancement: content is visible by default and only hidden
+ *  after JS arms it, so no-JS / failed-JS never leaves a blank page.
+ *  Disabled under prefers-reduced-motion. */
+export default function Reveal({ children, delay = 0, variant = "rise" }: {
+  children: ReactNode; delay?: number; variant?: "rise" | "scale";
+}) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.classList.add("in"); return; }
+    el.classList.add("armed");
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => { if (e.isIntersecting) { el.classList.add("in"); io.disconnect(); } }),
-      { threshold: 0.12 },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  return <div ref={ref} className="reveal" style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+  return (
+    <div ref={ref} className={`reveal${variant === "scale" ? " reveal-scale" : ""}`}
+      style={{ transitionDelay: `${delay}ms` }}>{children}</div>
+  );
 }

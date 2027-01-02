@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PageShell, PhotoPanel } from "@/components/SiteChrome";
 import Reveal from "@/components/Reveal";
 import Verse from "@/components/Verse";
+import Marquee from "@/components/Marquee";
+import BannerCard from "@/components/BannerCard";
 import { BUSINESS } from "@/data/catalogue";
 
 export default function HomePage() {
@@ -41,29 +43,31 @@ export default function HomePage() {
             </div>
           </Reveal>
           <div className="split-banners">
-            <Reveal>
-              <Link href="/services/hair" className="banner-card" aria-label="Explore Hair services">
+            <Reveal variant="scale">
+              <BannerCard href="/services/hair" label="Explore Hair services">
                 <PhotoPanel variant="hair" word="Hair" />
                 <div className="banner-body">
                   <h3>Hair</h3>
                   <p>Explore the hair menu, every service timed and priced before you commit.</p>
                   <div className="banner-foot"><span className="btn btn-primary">Explore Hair</span></div>
                 </div>
-              </Link>
+              </BannerCard>
             </Reveal>
-            <Reveal delay={120}>
-              <Link href="/services/makeup" className="banner-card" aria-label="Explore Makeup services">
+            <Reveal delay={120} variant="scale">
+              <BannerCard href="/services/makeup" label="Explore Makeup services">
                 <PhotoPanel variant="makeup" word="Makeup" />
                 <div className="banner-body">
                   <h3>Makeup</h3>
                   <p>Explore the makeup menu, every look described, timed and priced upfront.</p>
                   <div className="banner-foot"><span className="btn btn-primary">Explore Makeup</span></div>
                 </div>
-              </Link>
+              </BannerCard>
             </Reveal>
           </div>
         </div>
       </section>
+
+      <Marquee />
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
@@ -80,8 +84,8 @@ export default function HomePage() {
               ["02", "Pick a real slot", "Live availability only, and your slot is held while you pay, so nobody can take it mid-checkout."],
               ["03", "Secure with a deposit", `Pay ${BUSINESS.depositPercent}% via Paystack, card, bank transfer or USSD. Your booking is confirmed from Paystack directly and sent to your inbox. Balance on the day.`],
               ["04", "Arrive & glow", BUSINESS.cancellation],
-            ].map(([num, title, body]) => (
-              <Reveal key={num}><div className="step-card"><span className="num">{num}</span><h3>{title}</h3><p className="muted">{body}</p></div></Reveal>
+            ].map(([num, title, body], i) => (
+              <Reveal key={num} delay={i * 90}><div className="step-card"><span className="num">{num}</span><h3>{title}</h3><p className="muted">{body}</p></div></Reveal>
             ))}
           </div>
         </div>

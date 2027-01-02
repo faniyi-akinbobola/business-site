@@ -537,3 +537,72 @@ a { color: inherit; }
 .image-upload .image-preview { margin-top: 0; }
 .image-upload-actions { display: flex; gap: .55rem; flex-wrap: wrap; }
 .image-upload-actions .small-btn { min-height: 44px; padding-inline: 1rem; }
+
+/* Animation pass (2027-01-02): transform/opacity only, no heavy libs,
+   no scroll-jacking. Everything below is disabled or static under
+   prefers-reduced-motion. Hero slider waits for Tiffe's real photos:
+   placeholders are never slid. */
+/* Reveal: visible by default (no-JS safe); JS arms the hidden state. */
+.reveal { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s cubic-bezier(.22,.61,.36,1); will-change: opacity, transform; }
+.reveal.armed:not(.in) { opacity: 0; transform: translateY(22px); }
+.reveal-scale.armed:not(.in) { transform: translateY(14px) scale(.97); }
+.reveal.in { opacity: 1; transform: none; }
+/* Page transition */
+.page-transition { animation: page-in .38s ease both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Button sheen */
+.btn { position: relative; overflow: hidden; }
+.btn::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%);
+  transform: translateX(-120%); transition: transform .55s ease; }
+.btn:hover::after, .btn:focus-visible::after { transform: translateX(120%); }
+.btn:active { transform: translateY(0) scale(.985); }
+/* Service + step card lift */
+.service-card, .step-card { transition: transform .25s ease, box-shadow .25s ease; }
+@media (hover: hover) {
+  .service-card:hover, .step-card:hover { transform: translateY(-4px); box-shadow: 0 16px 38px rgba(23,18,16,.12); }
+  .service-card:hover .service-card-img { transform: scale(1.04); }
+}
+.service-card-img { transition: transform .45s ease; }
+/* Banner zoom + mouse shift (vars set by BannerCard, fine pointers only) */
+.banner-card .photo-panel { overflow: hidden; }
+.banner-card .photo-panel::before { content: ""; position: absolute; inset: 0; background: inherit;
+  transition: transform .6s cubic-bezier(.22,.61,.36,1); }
+@media (hover: hover) and (pointer: fine) {
+  .banner-card:hover .photo-panel::before {
+    transform: scale(1.07) translate(var(--banner-x, 0px), var(--banner-y, 0px)); }
+  .banner-card:hover .big-word { transform: translate(calc(var(--banner-x, 0px) * .5), calc(var(--banner-y, 0px) * .5)); }
+}
+.banner-card .big-word { transition: transform .45s ease; }
+.banner-card { transition: transform .3s ease, box-shadow .3s ease; }
+@media (hover: hover) { .banner-card:hover { transform: translateY(-3px); } }
+/* Marquee */
+.marquee { overflow: hidden; border-block: 1px solid var(--line); background: var(--paper);
+  padding-block: 1.05rem; margin-bottom: clamp(3rem, 7vw, 5rem);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-inner { display: flex; width: max-content; animation: marquee-scroll 36s linear infinite; }
+.marquee:hover .marquee-inner { animation-play-state: paused; }
+.marquee-track { display: flex; flex: 0 0 auto; }
+.marquee-item { display: inline-flex; align-items: center; gap: 1.6rem; padding-right: 1.6rem;
+  font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--noir); white-space: nowrap; }
+.marquee-dot { color: var(--bronze); font-style: normal; }
+@keyframes marquee-scroll { to { transform: translateX(-50%); } }
+/* Booking step slide + slot polish */
+.step-panel { animation: step-in .34s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes step-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.slot-btn, .date-btn, .addon { transition: transform .16s ease, background .16s ease, border-color .16s ease, color .16s ease; }
+.slot-btn:hover, .date-btn:not([disabled]):hover, .addon:hover { transform: translateY(-1px); border-color: var(--bronze); }
+.slot-btn:active, .date-btn:active, .addon:active { transform: scale(.97); }
+.slot-btn[aria-pressed="true"] { box-shadow: 0 8px 20px rgba(134,89,47,.32); }
+.date-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--bronze); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.armed:not(.in), .reveal-scale.armed:not(.in) { opacity: 1; transform: none; transition: none; }
+  .page-transition, .step-panel { animation: none; }
+  .marquee-inner { animation: none; flex-wrap: wrap; width: auto; }
+  .btn::after { display: none; }
+  .btn, .service-card, .step-card, .banner-card, .banner-card .photo-panel::before,
+  .banner-card .big-word, .service-card-img, .slot-btn, .date-btn, .addon { transition: none; }
+  .service-card:hover, .step-card:hover, .banner-card:hover,
+  .slot-btn:hover, .date-btn:hover, .addon:hover { transform: none; }
+}
