@@ -255,6 +255,10 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
                             return next;
                           })}>
                           <span className="tick" aria-hidden="true">{active ? "✓" : ""}</span>
+                          {s.imageUrl
+                            // eslint-disable-next-line @next/next/no-img-element
+                            ? <img className="pick-thumb" src={s.imageUrl} alt="" loading="lazy" />
+                            : <span className="pick-thumb is-placeholder" aria-hidden="true">{s.name.slice(0, 1)}</span>}
                           <span><h3>{s.name}</h3><p>{s.tagline}</p></span>
                           <span className="pick-meta"><strong>{formatNaira(s.priceKobo)}</strong><span>{durationLabel(s.durationMinutes)}</span></span>
                         </button>

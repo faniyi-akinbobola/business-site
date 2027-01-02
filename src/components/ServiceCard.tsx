@@ -12,9 +12,14 @@ export default function ServiceCard({ service }: { service: Service }) {
   }]);
   return (
     <article className="service-card">
-      {service.imageUrl && (
+      {service.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="service-card-img" src={service.imageUrl} alt={`${service.name} by Tiffe`} loading="lazy" />
+      ) : (
+        <div className="service-card-img is-placeholder" role="img"
+          aria-label={`Photo of ${service.name} by Tiffe coming soon`}>
+          Photo of Tiffe&apos;s work coming soon
+        </div>
       )}
       <div>
         <h3>{service.name}</h3>

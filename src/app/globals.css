@@ -263,11 +263,14 @@ a { color: inherit; }
 .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .6rem; margin-top: 1.2rem; }
 .slot-btn { font: inherit; font-weight: 700; cursor: pointer; min-height: 48px; border-radius: 999px; border: 2px solid var(--line); background: #fff; }
 .slot-btn[aria-pressed="true"] { background: var(--bronze); border-color: var(--bronze); color: #fff; }
-.field { display: grid; gap: .35rem; margin-bottom: 1.1rem; }
-.field label { font-weight: 700; font-size: .92rem; }
-.field input, .field textarea, .field select { font: inherit; padding: .85rem 1rem; border: 1.5px solid var(--line);
-  border-radius: 12px; background: #fff; min-height: 52px; width: 100%; }
-.field .hint { font-size: .85rem; color: var(--muted); }
+.field { display: grid; gap: .4rem; margin-bottom: 1.1rem; align-content: start; }
+.field label { font-weight: 700; font-size: .92rem; line-height: 1.35; }
+.field input, .field textarea, .field select { font: inherit; line-height: 1.4; padding: .8rem 1rem; border: 1.5px solid var(--line);
+  border-radius: 12px; background: #fff; width: 100%; box-sizing: border-box; }
+.field input, .field select { height: 52px; min-height: 52px; }
+.field select { appearance: auto; }
+.field textarea { min-height: 96px; resize: vertical; }
+.field .hint { font-size: .85rem; line-height: 1.45; color: var(--muted); }
 .field .error { font-size: .88rem; color: var(--bad); font-weight: 700; }
 .alert { border-radius: 12px; padding: 1rem 1.2rem; margin: 1rem 0; font-size: .95rem; }
 .alert-error { background: #fdecea; border: 1px solid #f3c2be; color: #7a1a14; }
@@ -364,12 +367,12 @@ a { color: inherit; }
 .add-service-form { margin: 1.4rem 0 1.8rem; padding: 1.5rem; border: 1.5px dashed var(--taupe);
   border-radius: var(--radius); background: #faf3ea; }
 .add-service-form h3 { font-family: var(--serif); color: var(--noir); font-size: 1.4rem; margin: 0 0 1.2rem; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; align-items: start; }
 .form-grid .span-2 { grid-column: span 2; }
 .toggle-field { display: flex; gap: .8rem; align-items: flex-start; padding: .9rem 1rem; margin-bottom: 1.1rem;
   border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
 .toggle-field input { width: 22px; height: 22px; accent-color: var(--bronze); margin-top: .15rem; }
-.admin-input { display: block; margin-bottom: .4rem; font: inherit; padding: .5rem .6rem;
+.admin-input { display: block; margin-bottom: .4rem; font: inherit; height: 44px; min-height: 44px; box-sizing: border-box; padding: .5rem .6rem;
   border-radius: 8px; border: 1px solid var(--line); background: #fff; }
 .price-input { width: 110px; margin-bottom: 0; }
 .row-inactive td { opacity: .55; }
@@ -427,7 +430,7 @@ a { color: inherit; }
 .pagination-controls .small-btn.is-current { background: var(--noir, #171210); color: var(--pearl, #faf7f1); border-color: var(--noir, #171210); }
 .pagination-gap { padding: 0 .15rem; color: var(--muted); }
 .filter-field { display: inline-flex; align-items: center; gap: .5rem; font-size: .82rem; font-weight: 700; color: var(--muted); }
-.filter-field select { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: .45rem .8rem; background: var(--paper, #fff); color: var(--ink); font: inherit; font-size: .88rem; }
+.filter-field select { height: 44px; min-height: 44px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 999px; padding: .45rem .8rem; background: var(--paper, #fff); color: var(--ink); font: inherit; font-size: .88rem; }
 .panel-head-actions { display: inline-flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
 @media (max-width: 720px) {
   .pagination { justify-content: center; text-align: center; }
@@ -497,3 +500,12 @@ a { color: inherit; }
   .drawer-actions .btn { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .category-tab, .quiet-btn { transition: none; } }
+
+/* Service image placeholders + booking thumbnails (labelled, never stock) */
+.service-card-img.is-placeholder { display: grid; place-items: center; text-align: center; padding: 1rem;
+  font-size: .85rem; font-weight: 700; letter-spacing: .04em; color: var(--bronze-dark);
+  background: linear-gradient(150deg, var(--pearl-soft), var(--taupe)); box-sizing: border-box; }
+.pick-thumb { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+.pick-thumb.is-placeholder { display: grid; place-items: center; font-family: var(--serif); font-size: 1.3rem;
+  color: var(--bronze-dark); background: linear-gradient(150deg, var(--pearl-soft), var(--taupe)); }
+@media (max-width: 560px) { .pick-thumb { width: 44px; height: 44px; } }
