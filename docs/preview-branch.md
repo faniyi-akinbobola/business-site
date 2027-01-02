@@ -1,17 +1,21 @@
-# Owner-feedback preview branch
+# Preview branch: owner feedback only
 
-This branch exists only so Tiffe can review the current website design on
-Vercel and make suggestions. It is not a production launch branch and should
-not be merged into `feat/nextjs-redesign`.
+This branch exists only so Tiffe can preview the website and demo admin on
+Vercel before Supabase, Paystack and Resend are configured.
 
-Differences from `feat/nextjs-redesign`:
+Preview-only differences from `feat/nextjs-redesign`:
 
-- Sample images are embedded as data URLs in `src/data/sample-image-data.ts`
-  because the generated WebP binaries are not in GitHub yet.
-- `vercel.json` has no cron jobs, because the preview Vercel team is on Hobby
-  and the production 1-minute/5-minute schedules require Pro or an external
-  scheduler.
-- `public/robots.txt` disallows indexing and page metadata sets noindex.
-- Booking, payment and admin APIs remain closed in a production build without
-  Supabase/Paystack configuration. This preview is for visual/design feedback,
-  sample services/prices and content suggestions.
+- Sample images are embedded as compressed data URIs in
+  `src/data/sample-image-data.ts` because the WebP binaries are not in GitHub
+  yet. The real branch expects files under `public/images/sample/`.
+- `PREVIEW_DEMO_MODE=true` enables the in-memory demo adapter in a production
+  build, including demo admin at `/admin/login`, sample bookings/services and
+  simulated payment/notification flows. Demo data is not real and resets with
+  the server instance.
+- `public/robots.txt` disallows indexing and page metadata sets
+  `robots: { index: false, follow: false }`.
+- `vercel.json` contains no Vercel Cron entries.
+
+Do not merge this branch into `feat/nextjs-redesign` or `main`. When real
+sample/portfolio image files are committed and Supabase is configured, deploy
+the real branch instead and retire this preview branch.

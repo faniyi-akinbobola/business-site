@@ -12,9 +12,14 @@ describe("demo / production guard", () => {
     expect(isDemoMode(env({ NODE_ENV: "development", DEMO_MODE: "true" }))).toBe(true);
     expect(isDemoMode(env({ NODE_ENV: "development", DEMO_MODE: "false" }))).toBe(false);
   });
-  it("demo can never run in production, even if explicitly enabled", () => {
+  it("demo does not run in production from DEMO_MODE alone", () => {
     expect(isDemoMode(env({ NODE_ENV: "production", DEMO_MODE: "true" }))).toBe(false);
     expect(isSetupRequired(env({ NODE_ENV: "production", DEMO_MODE: "true" }))).toBe(true);
+  });
+  it("preview branch demo admin requires explicit PREVIEW_DEMO_MODE", () => {
+    const preview = env({ NODE_ENV: "production", PREVIEW_DEMO_MODE: "true" });
+    expect(isDemoMode(preview)).toBe(true);
+    expect(isSetupRequired(preview)).toBe(false);
   });
   it("configured Supabase disables demo and setup-required", () => {
     const live = env({

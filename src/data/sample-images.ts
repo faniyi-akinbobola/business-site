@@ -3,12 +3,11 @@
  * arrive. These are not Tiffe's work and must always be labelled as sample
  * imagery wherever they appear (one chip per image, plus a page note).
  *
- * Preview branch only: images are embedded as data URLs so the
- * owner-feedback Vercel preview renders without binary files in GitHub.
- * Do not merge this branch into feat/nextjs-redesign.
+ * Preview branch only: compressed copies are embedded as data URIs because
+ * the WebP binaries are not in GitHub yet. Do not merge this into
+ * feat/nextjs-redesign; that branch expects public/images/sample/ files.
  */
 import { SAMPLE_IMAGE_DATA } from "./sample-image-data";
-
 export const SAMPLE_LABEL = "Sample imagery, Tiffe portfolio coming soon";
 
 export const SAMPLE_IMAGES = SAMPLE_IMAGE_DATA;

@@ -7,7 +7,7 @@ import { MARQUEE_COPIES } from "@/components/Marquee";
 const read = (f: string) => readFileSync(f, "utf8");
 
 describe("sample imagery", () => {
-  it("all four sample images are embedded on the preview branch", () => {
+  it("preview branch embeds all four sample images", () => {
     const values = Object.values(SAMPLE_IMAGES);
     expect(values).toHaveLength(4);
     expect(new Set(values).size).toBe(4);

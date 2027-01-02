@@ -12,7 +12,7 @@ business-site/
 ├── docs/architecture.md            # this document
 ├── index.html                      # legacy one-page prototype (preserved; main untouched)
 ├── package.json / tsconfig.json / next.config.ts / vitest.config.ts
-├── vercel.json                     # cron schedules (requires Vercel Pro, see Scheduler)
+├── vercel.json                     # no Vercel Cron on Hobby; see Scheduler
 ├── .env.example
 ├── src/
 │   ├── app/
@@ -83,7 +83,7 @@ Money is integer **kobo**; times are `timestamptz` (UTC), displayed Africa/Lagos
   dead_letter`, attempts, backoff, lease owner/expiry, claim token,
   unique `(provider, event_key)`
 - `notifications` — outbox with unique dedupe key and claim fields
-- `job_runs` (unique job+window), `hold_attempts` (hashed identifiers),
+- `job_runs` (execution history + overlap lease), `hold_attempts` (hashed identifiers),
   `audit_log` (immutable), `gallery_images`, `site_settings`
 
 Separate status axes: booking status, payment status
@@ -147,28 +147,58 @@ allocations — never a hand-edited number.
   back to legacy when a `Paystack-Signature` header is present but invalid**.
   Set the flag to `false` once live events carry the new header.
 
-## Scheduler & hosting (verified 2026-12-31)
+## Scheduler & hosting: cron-job.org + Vercel Hobby + Supabase Free
 
-Vercel Cron limits: **Hobby = minimum interval once per day** (within the
-scheduled hour); **Pro/Enterprise = once per minute**. All plans allow up to
-100 cron jobs per project. A sub-daily schedule on Hobby fails deployment.
-Source: https://vercel.com/blog/cron-jobs (December 2026 update).
+Chosen initial setup (2027-01-02): Next.js on Vercel Hobby, database on
+Supabase Free, external scheduling by cron-job.org. No paid infrastructure,
+no Supabase `pg_cron`/`pg_net`, and no sub-daily Vercel Cron configuration:
+`vercel.json` is `{}`.
 
-Therefore the 1-minute/5-minute jobs in `vercel.json` **require Vercel Pro**
-(or Enterprise). If the project stays on Hobby, remove `crons` from
-`vercel.json` and drive the same endpoints externally — Supabase `pg_cron`
-(+ `pg_net`) for database jobs, or Upstash QStash schedules calling
-`/api/jobs/*` with the `CRON_SECRET` bearer token. The endpoints are
-scheduler-agnostic.
+cron-job.org calls these existing `GET` endpoints with
+`Authorization: Bearer <CRON_SECRET>`:
 
-All scheduled operations are idempotent and recoverable: expiry/recovery
-RPCs are state-guarded, webhook/notification claiming uses leases +
-conditional completion, reconciliation reuses the idempotent confirmation
-path, and `job_runs` records job+window uniqueness.
+| Endpoint | Schedule | Responsibility |
+| --- | --- | --- |
+| `/api/jobs/expire-holds` | Every minute | Expire unpaid holds and recovery deadlines |
+| `/api/jobs/process-webhooks` | Every minute | Process claimed Paystack webhook inbox events |
+| `/api/jobs/send-notifications` | Every minute | Send claimed notification outbox rows |
+| `/api/jobs/reconcile-payments` | Every 5 minutes | Verify pending Paystack payments |
 
-Jobs: `expire-holds` 1m, `process-webhooks` 1m, `send-notifications` 1m
-(sender wired in Phase 2; Phase 1 fails claimed rows back with backoff
-rather than dropping them), `reconcile-payments` 5m.
+The secret is compared timing-safely after hashing. It is a dedicated,
+rotatable scheduler secret stored in Vercel env vars and in each cron-job.org
+job header; it must not be the Supabase service-role key or Paystack secret.
+
+cron-job.org has a 30-second request timeout. Endpoints therefore use a
+22-second internal budget, bounded batch sizes and concurrency, external-call
+timeouts, and small JSON summaries. Unstarted batch items are deferred to the
+next invocation. Individual record failures are counted and do not stop the
+remaining batch where safe. HTTP status is `200` success/overlap-skip, `207`
+partial failure, `401` unauthorized, `503` setup required, `500` total
+failure.
+
+All scheduled operations remain idempotent and recoverable: expiry/recovery
+RPCs are state-guarded, webhook/notification claiming uses leases + claim
+tokens + conditional completion, reconciliation reuses the idempotent
+confirmation path, notifications send a stable Resend `Idempotency-Key`
+(Resend retains keys for 24 hours), and missed invocations catch up because
+jobs query overdue work.
+
+Execution history is stored in `job_runs`. Migration
+`0006_job_runs_scheduler.sql` adds lease/count/error fields plus
+`claim_job_run` / `finish_job_run`. Claiming provides per-job overlap
+protection without blocking independent jobs; stale running rows are closed
+as `failed` with `lease_expired` before a recovery run is claimed.
+
+Monitoring: enable cron-job.org failure/recovery/auto-disable notifications,
+inspect its last-50 execution history, check Vercel function logs, and query
+recent `job_runs`. If a job is auto-disabled after repeated failures, fix the
+cause, manually verify the endpoint with the bearer header, re-enable the
+job, and watch catch-up executions.
+
+Supabase Free may pause after low activity. Successful per-minute job queries
+may help prevent pausing, but this is not guaranteed and must not be relied on
+as a production availability promise. A paused project must be resumed from
+the Supabase dashboard.
 
 ## Security
 
