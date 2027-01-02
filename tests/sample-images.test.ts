@@ -55,11 +55,12 @@ describe("sample imagery", () => {
     }
   });
 
-  it("hero slider pauses and respects reduced motion", () => {
+  it("hero slider does not pause on hover and respects reduced motion", () => {
     const slider = read("src/components/HeroSlider.tsx");
     expect(slider).toContain("prefers-reduced-motion");
-    expect(slider).toContain("onMouseEnter");
-    expect(slider).toContain("onTouchStart");
+    expect(slider).not.toContain("onMouseEnter");
+    expect(slider).not.toContain("onTouchStart");
+    expect(slider).toContain("visibilitychange");
     expect(read("src/app/page.tsx")).toContain("<HeroSlider />");
   });
 
