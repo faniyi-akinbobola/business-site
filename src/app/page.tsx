@@ -13,7 +13,7 @@ export default function HomePage() {
     <PageShell>
       <section className="hero">
         <div className="wrap">
-          <div>
+          <div className="hero-copy">
             <p className="eyebrow">Hair · Makeup · By Tiffe</p>
             <h1>Beauty, <em>composed</em>, never rushed.</h1>
             <p className="lede">

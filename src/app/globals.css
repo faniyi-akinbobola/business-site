@@ -702,3 +702,87 @@ a { color: inherit; }
   .gallery-filter, .gallery-view, .lightbox-close, .lightbox-nav { transition: none; }
   .gallery-open:hover .photo-panel-img { transform: none; }
 }
+
+/* Premium motion refinement (2027-01-02): cinematic but restrained.
+   Transform/opacity/clip-path only, no animation library, no scroll-jacking.
+   Every effect below is static or immediate under prefers-reduced-motion. */
+/* Hero copy arrives as one composed sequence. */
+.hero-copy > * { animation: hero-copy-in .85s cubic-bezier(.22,.61,.36,1) both; }
+.hero-copy > :nth-child(2) { animation-delay: .08s; }
+.hero-copy > :nth-child(3) { animation-delay: .16s; }
+.hero-copy > :nth-child(4) { animation-delay: .24s; }
+.hero-copy > :nth-child(5) { animation-delay: .32s; }
+@keyframes hero-copy-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+/* Inner-page heroes use the same quiet sequence after route changes. */
+.page-hero .eyebrow, .page-hero h1, .page-hero p, .page-hero .hero-actions {
+  animation: hero-copy-in .75s cubic-bezier(.22,.61,.36,1) both;
+}
+.page-hero h1 { animation-delay: .07s; }
+.page-hero p { animation-delay: .14s; }
+.page-hero .hero-actions { animation-delay: .21s; }
+
+/* Ken Burns: the active portrait slowly settles closer while crossfading. */
+.hero-slide {
+  transform: scale(1.02);
+  transition: opacity 1.6s ease;
+  will-change: opacity, transform;
+}
+.hero-slide.is-active { animation: ken-burns 7.8s cubic-bezier(.22,.61,.36,1) both; }
+.hero-slider.is-paused .hero-slide { animation-play-state: paused; }
+@keyframes ken-burns {
+  from { transform: scale(1.02) translate(0, 0); }
+  to { transform: scale(1.09) translate(var(--ken-pan, -1%, -0.8%)); }
+}
+
+/* Photographic reveal: a soft mask opens while the image settles. */
+.reveal-image {
+  transition: opacity .85s ease, transform .85s cubic-bezier(.22,.61,.36,1),
+    clip-path .95s cubic-bezier(.22,.61,.36,1);
+}
+.reveal-image.armed:not(.in) {
+  opacity: 0;
+  transform: translateY(16px);
+  clip-path: inset(0 0 14% 0 round calc(var(--radius) + 8px));
+}
+.reveal-image.armed:not(.in) .photo-panel-img { transform: scale(1.07); }
+.reveal-image.in { clip-path: inset(0 0 0 0 round calc(var(--radius) + 8px)); }
+.reveal-image .photo-panel-img {
+  transition: transform .95s cubic-bezier(.22,.61,.36,1);
+}
+
+/* Desktop parallax for selected panels only. The image is overscaled so
+   the small vertical drift never exposes an edge. */
+.parallax-frame { --parallax-y: 0px; }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .parallax-frame .photo-panel-img {
+    transform: translateY(var(--parallax-y)) scale(1.08);
+    transition: transform .18s linear;
+    will-change: transform;
+  }
+}
+
+/* Keyboard focus gets the same considered feedback as hover. */
+.banner-card:focus-visible .photo-panel-img { transform: scale(1.05); }
+.banner-card:focus-visible { transform: translateY(-3px); }
+.service-card:focus-within { transform: translateY(-4px); box-shadow: 0 16px 38px rgba(23,18,16,.12); }
+.service-card:focus-within .service-card-img { transform: scale(1.04); }
+.gallery-open:focus-visible .photo-panel-img { transform: scale(1.05); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy > *, .page-hero .eyebrow, .page-hero h1, .page-hero p,
+  .page-hero .hero-actions, .hero-slide.is-active { animation: none; }
+  .hero-slide { transform: none; transition: none; }
+  .reveal-image, .reveal-image.armed:not(.in), .reveal-image.in {
+    opacity: 1; transform: none; clip-path: none; transition: none;
+  }
+  .reveal-image .photo-panel-img,
+  .reveal-image.armed:not(.in) .photo-panel-img,
+  .parallax-frame .photo-panel-img { transform: none; transition: none; }
+  .banner-card:focus-visible, .service-card:focus-within { transform: none; }
+  .banner-card:focus-visible .photo-panel-img,
+  .service-card:focus-within .service-card-img,
+  .gallery-open:focus-visible .photo-panel-img { transform: none; }
+}
