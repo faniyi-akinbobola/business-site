@@ -6,6 +6,7 @@ import { CATEGORIES, type CategorySlug, type Service } from "@/data/catalogue";
 import { formatNaira, priceBooking } from "@/features/booking/pricing";
 import { validateCustomerIdentifiers } from "@/features/booking/holds";
 import { durationLabel } from "@/components/ServiceCard";
+import Money from "@/components/Money";
 import { bookingWindowDays, buildBookingDays } from "@/features/booking/window";
 import { initialVisibleCategories, otherCategory } from "@/features/booking/category";
 
@@ -260,7 +261,7 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
                             ? <img className="pick-thumb" src={s.imageUrl} alt="" loading="lazy" />
                             : <span className="pick-thumb is-placeholder" aria-hidden="true">{s.name.slice(0, 1)}</span>}
                           <span><h3>{s.name}</h3><p>{s.tagline}</p></span>
-                          <span className="pick-meta"><strong>{formatNaira(s.priceKobo)}</strong><span>{durationLabel(s.durationMinutes)}</span></span>
+                          <span className="pick-meta"><strong><Money kobo={s.priceKobo} /></strong><span>{durationLabel(s.durationMinutes)}</span></span>
                         </button>
                         {active && s.addOns.length > 0 && (
                           <div className="addon-row" aria-label={`${s.name} add-ons`}>
@@ -489,9 +490,9 @@ export default function BookingFlow({ preselectService, preselectCategory }: { p
             ))}
             {slot && <div className="row"><span className="muted">When</span><span>{dateTimeLabel(slot)}</span></div>}
             <div className="row"><span className="muted">Total time</span><span>{durationLabel(totals.durationMinutes)}</span></div>
-            <div className="row"><span className="muted">Total</span><span>{formatNaira(totals.subtotalKobo)}</span></div>
-            <div className="row total"><span>Deposit today</span><span>{formatNaira(totals.depositDueKobo)}</span></div>
-            <div className="row"><span className="muted">Balance on the day</span><span>{formatNaira(totals.balanceKobo)}</span></div>
+            <div className="row"><span className="muted">Total</span><Money kobo={totals.subtotalKobo} /></div>
+            <div className="row total"><span>Deposit today</span><Money kobo={totals.depositDueKobo} /></div>
+            <div className="row"><span className="muted">Balance on the day</span><Money kobo={totals.balanceKobo} /></div>
           </dl>
         )}
         <p className="muted" style={{ fontSize: ".85rem", marginTop: "1rem" }}>

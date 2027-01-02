@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Service } from "@/data/catalogue";
 import { formatNaira, priceBooking } from "@/features/booking/pricing";
+import Money from "@/components/Money";
 
 export const durationLabel = (mins: number) =>
   mins >= 60 ? `${Math.floor(mins / 60)}h${mins % 60 ? ` ${mins % 60}m` : ""}` : `${mins} min`;
@@ -34,9 +35,12 @@ export default function ServiceCard({ service }: { service: Service }) {
         <p className="service-prep"><strong>Before your appointment:</strong> {service.preparationInstructions}</p>
       )}
       <div className="service-meta">
-        <span className="price">{formatNaira(service.priceKobo)}</span>
-        <span>{durationLabel(service.durationMinutes)}</span>
-        <span>Deposit {formatNaira(depositDueKobo)}</span>
+        <span className="price"><Money kobo={service.priceKobo} /></span>
+        <span className="service-meta-details">
+          <span>{durationLabel(service.durationMinutes)}</span>
+          <span className="meta-dot" aria-hidden="true" />
+          <span>Deposit <Money kobo={depositDueKobo} className="meta-deposit" /></span>
+        </span>
       </div>
       <Link className="btn btn-dark" href={`/book?service=${service.slug}`} aria-label={`Book ${service.name}`}>
         Book {service.name}

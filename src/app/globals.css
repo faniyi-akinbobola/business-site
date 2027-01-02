@@ -176,8 +176,20 @@ a { color: inherit; }
 .service-card .tagline { color: var(--bronze-dark); font-weight: 700; font-size: .9rem; }
 .service-card p { margin: 0; color: var(--muted); }
 .service-card ul { margin: .2rem 0; padding-left: 1.1rem; color: var(--muted); font-size: .92rem; }
-.service-meta { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-top: auto; padding-top: .8rem; border-top: 1px dashed var(--line); font-size: .92rem; }
-.service-meta .price { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--noir); }
+/* Money: ₦ sign always in sans (Playfair has no ₦ glyph), digits inherit
+   the surrounding face, tabular figures so amounts align in columns. */
+.money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.money-sign { font-family: var(--sans); font-size: .78em; font-weight: 700; margin-right: .08em; }
+.service-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: .35rem 1rem; margin-top: auto; padding-top: .9rem; border-top: 1px solid var(--line); }
+.service-meta .price { font-family: var(--serif); font-size: 1.55rem; font-weight: 700; line-height: 1; color: var(--noir); }
+.service-meta-details { display: inline-flex; align-items: baseline; gap: .55rem;
+  font-size: .88rem; font-weight: 600; color: var(--muted); line-height: 1; }
+.service-meta-details .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--taupe);
+  align-self: center; flex: 0 0 auto; }
+.service-meta-details .meta-deposit { color: var(--noir); font-weight: 800; }
+.cell-money, .cell-price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cell-price { font-weight: 800; color: var(--noir); }
 .service-card .btn { margin-top: .6rem; }
 
 .steps-grid { display: grid; gap: 1.4rem; align-items: stretch; grid-auto-rows: 1fr; grid-template-columns: repeat(auto-fit, minmax(min(240px,100%), 1fr)); }
@@ -229,7 +241,9 @@ a { color: inherit; }
 .summary-card { min-width: 0; position: sticky; top: 96px; background: var(--noir); color: var(--pearl); border-radius: var(--radius); padding: 1.6rem; }
 .summary-card h2 { font-family: var(--serif); margin: 0 0 1rem; font-size: 1.4rem; }
 .summary-card dl { display: grid; gap: .55rem; margin: 0; }
-.summary-card .row { display: flex; justify-content: space-between; gap: 1rem; font-size: .95rem; }
+.summary-card .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: .95rem; }
+.summary-card .row .money { font-weight: 700; }
+.summary-card .row.total .money { font-size: 1.12rem; }
 .summary-card .row.total { border-top: 1px solid rgba(216,199,184,.35); padding-top: .7rem; font-weight: 800; color: #fff; }
 .summary-card .muted { color: var(--taupe); }
 .pick-list { display: grid; gap: .9rem; }
@@ -243,8 +257,8 @@ a { color: inherit; }
 .pick h3 { margin: 0; font-size: 1.05rem; color: var(--noir); }
 .pick p { margin: .15rem 0 0; color: var(--muted); font-size: .9rem; }
 .pick .pick-meta { margin-left: auto; text-align: right; flex: 0 0 auto; }
-.pick .pick-meta strong { font-family: var(--serif); font-size: 1.15rem; color: var(--noir); display: block; }
-.pick .pick-meta span { font-size: .82rem; color: var(--muted); }
+.pick .pick-meta strong { font-family: var(--serif); font-size: 1.25rem; line-height: 1.15; color: var(--noir); display: block; }
+.pick .pick-meta > span { font-size: .82rem; color: var(--muted); }
 .addon-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 0 2.6rem; }
 .addon { font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; border-radius: 999px; padding: .45rem .9rem;
   border: 1px solid var(--line); background: #fff; min-height: 40px; }

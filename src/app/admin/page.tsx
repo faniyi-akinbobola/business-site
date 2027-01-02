@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AdminShell, { AdminIcons } from "@/components/admin/AdminShell";
 import { formatNaira } from "@/features/booking/pricing";
+import Money from "@/components/Money";
 import { pageNumbers, paginate } from "@/features/admin/pagination";
 import { filterServicesByCategory, serviceCategoryTabs, type ServiceCategoryTab } from "@/features/admin/service-input";
 
@@ -286,7 +287,7 @@ export default function AdminPage() {
             <div className="admin-stats">
               <div className="stat-card"><span className="stat-icon">{AdminIcons.bookings}</span><strong>{confirmed.length}</strong>Confirmed bookings</div>
               <div className="stat-card"><span className="stat-icon">{AdminIcons.availability}</span><strong>{bookings.filter((b) => b.status === "held").length}</strong>Active holds</div>
-              <div className="stat-card"><span className="stat-icon">{AdminIcons.wallet}</span><strong>{formatNaira(deposits)}</strong>Deposits secured</div>
+              <div className="stat-card"><span className="stat-icon">{AdminIcons.wallet}</span><strong><Money kobo={deposits} /></strong>Deposits secured</div>
               <div className="stat-card"><span className="stat-icon">{AdminIcons.notifications}</span><strong>{state.refunds.length}</strong>Refunds queued</div>
             </div>
             <section className="panel agenda-panel" aria-labelledby="admin-agenda">
@@ -334,7 +335,7 @@ export default function AdminPage() {
                       <td data-label="Customer">{b.customer?.name ?? b.customers?.full_name}<br /><span className="muted">{b.customer?.email ?? b.customers?.email_normalized}<br />{b.customer?.phone ?? b.customers?.phone_normalized}</span></td>
                       <td data-label="Services">{(b.items?.map((i) => i.name) ?? b.booking_items?.map((i) => i.service_name) ?? []).join(" + ")}</td>
                       <td data-label="Status"><span className={`status ${b.status}`}>{b.status.replaceAll("_", " ")}</span></td>
-                      <td data-label="Deposit / balance">{formatNaira(b.depositDueKobo ?? b.deposit_due_kobo ?? 0)} / {formatNaira(b.balanceKobo ?? ((b.subtotal_kobo ?? 0) - (b.deposit_due_kobo ?? 0)))}</td>
+                      <td data-label="Deposit / balance" className="cell-money"><Money kobo={b.depositDueKobo ?? b.deposit_due_kobo ?? 0} /> <span className="muted">/ balance</span> <Money kobo={b.balanceKobo ?? ((b.subtotal_kobo ?? 0) - (b.deposit_due_kobo ?? 0))} /></td>
                       <td data-label="Actions" className="cell-actions">
                         {b.status !== "cancelled" && b.status !== "expired" && (
                           <>
@@ -406,8 +407,8 @@ export default function AdminPage() {
                         </span>
                       </td>
                       <td data-label="Duration" className="cell-nowrap">{s.durationMinutes ?? s.duration_minutes} min</td>
-                      <td data-label="Price" className="cell-price">{formatNaira(price)}</td>
-                      <td data-label="Deposit" className="cell-nowrap">{depType === "fixed" ? formatNaira(depValue) : `${depValue}%`}</td>
+                      <td data-label="Price" className="cell-price"><Money kobo={price} /></td>
+                      <td data-label="Deposit" className="cell-nowrap cell-money">{depType === "fixed" ? <Money kobo={depValue} /> : `${depValue}%`}</td>
                       <td data-label="Status"><span className={`status ${active ? "confirmed" : "expired"}`}>{active ? "active" : "inactive"}</span></td>
                       <td data-label="Actions" className="row-actions cell-actions">
                         <button type="button" className="quiet-btn is-edit" onClick={() => setDrawer({ mode: "edit", service: s })}>Edit</button>

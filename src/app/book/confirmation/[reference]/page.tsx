@@ -3,6 +3,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { PageShell } from "@/components/SiteChrome";
 import { formatNaira } from "@/features/booking/pricing";
+import Money from "@/components/Money";
 
 interface Booking {
   reference: string; status: string; startsAt: string;
@@ -76,8 +77,8 @@ export default function ConfirmationPage({ params }: { params: Promise<{ referen
               <div><dt className="muted">Services</dt><dd style={{ margin: 0, fontWeight: 700 }}>{booking.items.map((i) => i.name).join(" + ")}</dd></div>
               <div><dt className="muted">When</dt><dd style={{ margin: 0, fontWeight: 700 }}>{new Date(booking.startsAt).toLocaleString("en-NG", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</dd></div>
               <div><dt className="muted">Reference</dt><dd style={{ margin: 0, fontWeight: 700 }}>{booking.reference}</dd></div>
-              <div><dt className="muted">Deposit paid</dt><dd style={{ margin: 0, fontWeight: 700 }}>{formatNaira(booking.depositDueKobo)}</dd></div>
-              <div><dt className="muted">Balance on the day</dt><dd style={{ margin: 0, fontWeight: 700 }}>{formatNaira(booking.balanceKobo)}</dd></div>
+              <div><dt className="muted">Deposit paid</dt><dd style={{ margin: 0, fontWeight: 700 }}><Money kobo={booking.depositDueKobo} /></dd></div>
+              <div><dt className="muted">Balance on the day</dt><dd style={{ margin: 0, fontWeight: 700 }}><Money kobo={booking.balanceKobo} /></dd></div>
             </dl>
             {booking.items.some((i) => i.preparationInstructions) && (
               <div className="prep-panel">
